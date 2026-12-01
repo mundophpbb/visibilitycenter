@@ -1,0 +1,71 @@
+services:
+    mundophpbb.visibilitycenter.listener:
+        class: mundophpbb\visibilitycenter\event\listener
+        arguments:
+            - '@config'
+            - '@template'
+            - '@auth'
+            - '@dbal.conn'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '@mundophpbb.visibilitycenter.bot_monitor'
+            - '@controller.helper'
+            - '@language'
+        tags:
+            - { name: event.listener }
+    mundophpbb.visibilitycenter.sitemap:
+        class: mundophpbb\visibilitycenter\controller\sitemap
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '%core.php_ext%'
+            - '@mundophpbb.visibilitycenter.integrations'
+    mundophpbb.visibilitycenter.integrations:
+        class: mundophpbb\visibilitycenter\service\integrations
+        arguments:
+            - '@dispatcher'
+    mundophpbb.visibilitycenter.bot_monitor:
+        class: mundophpbb\visibilitycenter\service\bot_monitor
+        arguments:
+            - '@dbal.conn'
+            - '@config'
+            - '%core.table_prefix%'
+    mundophpbb.visibilitycenter.discovery:
+        class: mundophpbb\visibilitycenter\controller\discovery
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@auth'
+            - '@request'
+            - '@template'
+            - '@controller.helper'
+            - '@language'
+            - '@user'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '@mundophpbb.visibilitycenter.trends'
+    mundophpbb.visibilitycenter.cron.task.maintenance:
+        class: mundophpbb\visibilitycenter\cron\task\maintenance
+        arguments:
+            - '@config'
+            - '@mundophpbb.visibilitycenter.bot_monitor'
+        calls:
+            - [set_name, [mundophpbb.visibilitycenter.cron.task.maintenance]]
+        tags:
+            - { name: cron.task }
+    mundophpbb.visibilitycenter.trends:
+        class: mundophpbb\visibilitycenter\service\trends
+        arguments:
+            - '@dbal.conn'
+            - '@config'
+            - '%core.table_prefix%'
+    mundophpbb.visibilitycenter.cron.task.trends:
+        class: mundophpbb\visibilitycenter\cron\task\trends
+        arguments:
+            - '@config'
+            - '@mundophpbb.visibilitycenter.trends'
+        calls:
+            - [set_name, [mundophpbb.visibilitycenter.cron.task.trends]]
+        tags:
+            - { name: cron.task }

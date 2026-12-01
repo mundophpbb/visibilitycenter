@@ -1,0 +1,490 @@
+{% INCLUDECSS '@mundophpbb_visibilitycenter/acp_visibilitycenter.css' %}
+{% INCLUDEJS '@mundophpbb_visibilitycenter/acp_visibilitycenter.js' %}
+{% include 'overall_header.html' %}
+
+<div class="vc-admin">
+
+<header class="vc-hero">
+	<div class="vc-hero-icon" aria-hidden="true"><i class="icon fa-eye fa-fw"></i></div>
+	<div class="vc-hero-text">
+		<h1>{{ lang('ACP_VC_TITLE') }}{% if VC_VERSION %} <span class="vc-version">v{{ VC_VERSION }}</span>{% endif %}</h1>
+		<p>{{ lang('VC_INTRO') }}</p>
+	</div>
+	<div class="vc-hero-status">
+		{% if VC_BOARD_DISABLED %}<span class="vc-pill vc-pill-warn"><i class="icon fa-pause fa-fw" aria-hidden="true"></i> {{ lang('VC_STATUS_BOARD_OFF') }}</span>
+		{% elseif VC_ENABLED %}<span class="vc-pill vc-pill-on"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('VC_STATUS_ACTIVE') }}</span>
+		{% else %}<span class="vc-pill vc-pill-off"><i class="icon fa-power-off fa-fw" aria-hidden="true"></i> {{ lang('VC_STATUS_INACTIVE') }}</span>{% endif %}
+	</div>
+</header>
+
+<div class="vc-layout">
+<nav class="vc-nav" aria-label="{{ lang('ACP_VC_TITLE') }}">
+{% for group in vc_groups %}
+	<div class="vc-nav-group vc-nav-{{ group.KEY }}">
+		<span class="vc-nav-title">{{ group.TITLE|e }}</span>
+		<ul>
+		{% for tab in group.tabs %}<li><a href="{{ tab.URL }}"{% if tab.ACTIVE %} class="vc-current" aria-current="page"{% endif %}><i class="icon {{ tab.ICON }} fa-fw" aria-hidden="true"></i><span>{{ tab.TITLE|e }}</span></a></li>{% endfor %}
+		</ul>
+	</div>
+{% endfor %}
+</nav>
+
+<main class="vc-main">
+<div class="vc-page-head">
+	<h2><i class="icon {{ VC_TAB_ICON }} fa-fw" aria-hidden="true"></i> {{ VC_TAB_TITLE|e }}</h2>
+</div>
+
+{# ================================================================ OVERVIEW #}
+{% if VC_TAB == 'overview' %}
+{% if VC_BOARD_DISABLED %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_BOARD_DISABLED') }}</p></div>{% endif %}
+{% if not VC_ENABLED %}<div class="vc-alert vc-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_HINT_DISABLED') }} <a href="{{ U_VC_TAB_SETTINGS }}">{{ lang('ACP_VC_SETTINGS') }} &raquo;</a></p></div>{% endif %}
+{% if VC_SCOPE_FAILED %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_FAILED') }}</p></div>{% endif %}
+
+<div class="vc-stats">
+	<div class="vc-stat"><i class="icon fa-folder-open-o fa-fw" aria-hidden="true"></i><strong>{{ VC_STAT_FORUMS }}</strong><span>{{ lang('VC_AUDIT_FORUMS') }}</span></div>
+	<div class="vc-stat"><i class="icon fa-file-text-o fa-fw" aria-hidden="true"></i><strong>{{ VC_STAT_TOPICS }}</strong><span>{{ lang('VC_STAT_TOPICS') }}</span></div>
+	<div class="vc-stat"><i class="icon fa-toggle-on fa-fw" aria-hidden="true"></i><strong>{{ VC_STAT_ACTIVE }}<small>/{{ VC_STAT_FEATURES }}</small></strong><span>{{ lang('VC_STAT_ACTIVE') }}</span></div>
+</div>
+
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-list-ul fa-fw" aria-hidden="true"></i> {{ lang('VC_STATUS') }}</h3>
+	<ul class="vc-features">
+	{% for feature in vc_features %}
+		<li class="{% if feature.ON %}vc-is-on{% elseif feature.CONFIGURED %}vc-is-paused{% else %}vc-is-off{% endif %}">
+			<span class="vc-dot" aria-hidden="true"></span>
+			<span class="vc-feature-name">{{ feature.LABEL }}</span>
+			<span class="vc-feature-state">{% if feature.ON %}{{ lang('VC_STATE_ON') }}{% elseif feature.CONFIGURED %}{{ lang('VC_STATE_PAUSED') }}{% else %}{{ lang('VC_STATE_OFF') }}{% endif %}</span>
+		</li>
+	{% endfor %}
+	</ul>
+	<p class="vc-muted">{{ lang('VC_OVERVIEW_NOTE') }}</p>
+</section>
+
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-external-link fa-fw" aria-hidden="true"></i> {{ lang('VC_QUICK_LINKS') }}</h3>
+	<div class="vc-linkbox">
+		<label for="vc_sitemap_copy">{{ lang('VC_SITEMAP_URL') }}</label>
+		<div class="vc-copy">
+			<input type="text" id="vc_sitemap_copy" value="{{ VC_SITEMAP_URL|e('html_attr') }}" readonly>
+			<button type="button" class="button2 vc-copy-btn" data-vc-copy="vc_sitemap_copy" data-vc-copied="{{ lang('VC_COPIED')|e('html_attr') }}"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('VC_COPY') }}</button>
+			{% if VC_SITEMAP and VC_ENABLED %}<a class="button2" href="{{ VC_SITEMAP_URL }}" target="_blank" rel="noopener">{{ lang('VC_OPEN') }}</a>{% endif %}
+		</div>
+	</div>
+	<div class="vc-linkbox">
+		<label for="vc_discovery_copy">{{ lang('VC_DISCOVERY_URL') }}</label>
+		<div class="vc-copy">
+			<input type="text" id="vc_discovery_copy" value="{{ U_VC_DISCOVERY_PUBLIC|e('html_attr') }}" readonly>
+			<button type="button" class="button2 vc-copy-btn" data-vc-copy="vc_discovery_copy" data-vc-copied="{{ lang('VC_COPIED')|e('html_attr') }}"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('VC_COPY') }}</button>
+			{% if VC_DISCOVERY and VC_ENABLED %}<a class="button2" href="{{ U_VC_DISCOVERY_PUBLIC }}" target="_blank" rel="noopener">{{ lang('VC_OPEN') }}</a>{% endif %}
+		</div>
+	</div>
+</section>
+{% endif %}
+
+{# ================================================================ SETTINGS #}
+{% if VC_TAB == 'settings' %}
+<form id="vc_settings" method="post" action="{{ U_ACTION }}">
+{% for group in vc_setting_groups %}
+<section class="vc-card vc-settings-{{ group.KEY }}">
+	<h3 class="vc-card-title"><i class="icon {{ group.ICON }} fa-fw" aria-hidden="true"></i> {{ group.TITLE }}</h3>
+	{% for item in group.items %}
+	<div class="vc-setting">
+		<div class="vc-setting-text">
+			<span class="vc-setting-label" id="{{ item.NAME }}_label">{{ item.LABEL }}</span>
+			{% if item.EXPLAIN %}<span class="vc-setting-explain">{{ item.EXPLAIN }}</span>{% endif %}
+		</div>
+		<div class="vc-switch" role="radiogroup" aria-labelledby="{{ item.NAME }}_label">
+			<input type="radio" id="{{ item.NAME }}_1" name="{{ item.NAME }}" value="1"{% if item.VALUE %} checked{% endif %}><label for="{{ item.NAME }}_1">{{ lang('YES') }}</label>
+			<input type="radio" id="{{ item.NAME }}_0" name="{{ item.NAME }}" value="0"{% if not item.VALUE %} checked{% endif %}><label for="{{ item.NAME }}_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	{% endfor %}
+	{% if group.KEY == 'engagement' %}
+	<div class="vc-setting">
+		<div class="vc-setting-text"><label class="vc-setting-label" for="vc_related_limit">{{ lang('VC_RELATED_LIMIT') }}</label><span class="vc-setting-explain">1–10</span></div>
+		<input class="vc-number" type="number" id="vc_related_limit" name="vc_related_limit" min="1" max="10" value="{{ VC_RELATED_LIMIT }}">
+	</div>
+	{% elseif group.KEY == 'discovery' %}
+	<div class="vc-setting">
+		<div class="vc-setting-text"><label class="vc-setting-label" for="vc_discovery_limit">{{ lang('VC_DISCOVERY_LIMIT') }}</label><span class="vc-setting-explain">1–20</span></div>
+		<input class="vc-number" type="number" id="vc_discovery_limit" name="vc_discovery_limit" min="1" max="20" value="{{ VC_DISCOVERY_LIMIT }}">
+	</div>
+	{% elseif group.KEY == 'sitemap' %}
+	<div class="vc-setting">
+		<div class="vc-setting-text"><span class="vc-setting-label">{{ lang('VC_SITEMAP_URL') }}</span></div>
+		<a class="vc-code" href="{{ VC_SITEMAP_URL }}" target="_blank" rel="noopener">{{ VC_SITEMAP_URL }}</a>
+	</div>
+	{% endif %}
+</section>
+{% endfor %}
+<div class="vc-actions vc-sticky">
+	<button class="button1" type="submit" name="submit" value="1"><i class="icon fa-save fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>
+	{{ S_FORM_TOKEN }}
+</div>
+</form>
+{% endif %}
+
+{# ================================================================ AUDIT #}
+{% if VC_TAB == 'audit' %}
+<p class="vc-lead">{{ lang('VC_AUDIT_EXPLAIN') }}</p>
+<form method="post" action="{{ U_ACTION }}" class="vc-actions">
+	<button class="button1" type="submit" name="vc_audit" value="1"><i class="icon fa-play fa-fw" aria-hidden="true"></i> {{ lang('VC_AUDIT_RUN') }}</button>{{ S_FORM_TOKEN }}
+</form>
+{% if VC_AUDIT_RUN %}
+{% if VC_AUDIT_FAILED %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_FAILED') }}</p></div>{% else %}
+{% if VC_AUDIT_BOARD_DISABLED %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_BOARD_DISABLED') }}</p></div>{% endif %}
+<div class="vc-stats">
+{% for key, value in {'VC_AUDIT_FORUMS': VC_AUDIT_FORUMS, 'VC_AUDIT_TOTAL': VC_AUDIT_TOTAL, 'VC_AUDIT_SAMPLE': VC_AUDIT_SAMPLE} %}<div class="vc-stat"><strong>{{ value }}</strong><span>{{ lang(key) }}</span></div>{% endfor %}
+{% for key, value in {'VC_AUDIT_SHORT': VC_AUDIT_SHORT, 'VC_AUDIT_DUPLICATE': VC_AUDIT_DUPLICATE, 'VC_AUDIT_FALLBACK': VC_AUDIT_FALLBACK, 'VC_AUDIT_EMPTY': VC_AUDIT_EMPTY} %}<div class="vc-stat{% if value %} vc-stat-warn{% endif %}"><strong>{{ value }}</strong><span>{{ lang(key) }}</span></div>{% endfor %}
+</div>
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-sliders fa-fw" aria-hidden="true"></i> {{ lang('VC_AUDIT_CONFIG') }}</h3>
+	<div class="vc-tags">{% for key, enabled in {'VC_ENABLED': VC_ENABLED, 'VC_DESCRIPTION': VC_DESCRIPTION, 'VC_OG': VC_OG, 'VC_CANONICAL': VC_CANONICAL, 'VC_SCHEMA': VC_SCHEMA, 'VC_SITEMAP': VC_SITEMAP} %}<span class="vc-tag {% if enabled %}vc-tag-on{% else %}vc-tag-off{% endif %}"><i class="icon {% if enabled %}fa-check{% else %}fa-minus{% endif %} fa-fw" aria-hidden="true"></i> {{ lang(key) }}</span>{% endfor %}</div>
+</section>
+<h3>{{ lang('VC_AUDIT_FINDINGS') }}</h3>
+<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_AUDIT_TOPIC') }}</th><th>{{ lang('VC_AUDIT_FINDINGS') }}</th></tr></thead><tbody>
+{% for row in vc_findings %}<tr><td><a href="{{ row.URL|e('html_attr') }}" target="_blank" rel="noopener">{{ row.TITLE|e }}</a></td><td class="vc-badges">{% if row.SHORT %}<span class="vc-badge">{{ lang('VC_AUDIT_SHORT') }}</span>{% endif %}{% if row.DUPLICATE %}<span class="vc-badge vc-badge-warn">{{ lang('VC_AUDIT_DUPLICATE') }}</span>{% endif %}{% if row.FALLBACK %}<span class="vc-badge vc-badge-info">{{ lang('VC_AUDIT_FALLBACK') }}</span>{% endif %}{% if row.EMPTY %}<span class="vc-badge vc-badge-error">{{ lang('VC_AUDIT_EMPTY') }}</span>{% endif %}</td></tr>{% else %}<tr><td colspan="2" class="vc-empty">{{ lang('VC_AUDIT_NONE') }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}{% endif %}
+{% endif %}
+
+{# ================================================================ CONTENT #}
+{% if VC_TAB == 'content' %}
+<p class="vc-lead">{{ lang('VC_CONTENT_EXPLAIN') }}</p>
+<form method="post" action="{{ U_ACTION }}">
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-filter fa-fw" aria-hidden="true"></i> {{ lang('VC_CONTENT_FILTERS') }}</h3>
+	<div class="vc-form-grid">
+		<div class="vc-field"><label for="vc_content_sort">{{ lang('VC_CONTENT_SORT') }}</label><select id="vc_content_sort" name="vc_content_sort"><option value="popular"{% if not VC_CONTENT_RECENT %} selected{% endif %}>{{ lang('VC_CONTENT_POPULAR') }}</option><option value="recent"{% if VC_CONTENT_RECENT %} selected{% endif %}>{{ lang('VC_CONTENT_NEWEST') }}</option></select></div>
+		<div class="vc-field"><label for="vc_content_views">{{ lang('VC_CONTENT_MIN_VIEWS') }}</label><input type="number" id="vc_content_views" name="vc_content_views" min="1" max="10000000" value="{{ VC_CONTENT_VIEWS }}"></div>
+		<div class="vc-field"><label for="vc_content_days">{{ lang('VC_CONTENT_DAYS') }}</label><input type="number" id="vc_content_days" name="vc_content_days" min="1" max="3650" value="{{ VC_CONTENT_DAYS }}"></div>
+		<div class="vc-field"><label for="vc_content_chars">{{ lang('VC_CONTENT_CHARS') }}</label><input type="number" id="vc_content_chars" name="vc_content_chars" min="1" max="5000" value="{{ VC_CONTENT_CHARS }}"></div>
+	</div>
+	<div class="vc-actions"><button class="button1" type="submit" name="vc_content_audit" value="1"><i class="icon fa-play fa-fw" aria-hidden="true"></i> {{ lang('VC_AUDIT_RUN') }}</button>{{ S_FORM_TOKEN }}</div>
+</section>
+</form>
+{% if VC_CONTENT_RUN %}{% if VC_CONTENT_FAILED %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_FAILED') }}</p></div>{% else %}
+<div class="vc-stats">
+<div class="vc-stat"><strong>{{ VC_CONTENT_SAMPLE }}</strong><span>{{ lang('VC_AUDIT_SAMPLE') }}</span></div>
+{% for key, value in {'VC_CONTENT_UNANSWERED': VC_CONTENT_UNANSWERED, 'VC_CONTENT_STALE': VC_CONTENT_STALE, 'VC_CONTENT_SHORT': VC_CONTENT_SHORT, 'VC_CONTENT_DUPLICATE': VC_CONTENT_DUPLICATE} %}<div class="vc-stat{% if value %} vc-stat-warn{% endif %}"><strong>{{ value }}</strong><span>{{ lang(key) }}</span></div>{% endfor %}
+</div>
+<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_AUDIT_TOPIC') }}</th><th class="vc-num">{{ lang('VC_CONTENT_VIEWS') }}</th><th class="vc-num">{{ lang('VC_CONTENT_REPLIES') }}</th><th>{{ lang('VC_CONTENT_LAST') }}</th><th>{{ lang('VC_AUDIT_FINDINGS') }}</th></tr></thead><tbody>
+{% for row in vc_content_rows %}<tr><td><a href="{{ row.URL|e('html_attr') }}" target="_blank" rel="noopener">{{ row.TITLE|e }}</a></td><td class="vc-num">{{ row.VIEWS }}</td><td class="vc-num">{{ row.REPLIES }}</td><td class="vc-nowrap">{{ row.LAST|e }}</td><td class="vc-badges">{% if row.UNANSWERED %}<span class="vc-badge vc-badge-warn">{{ lang('VC_CONTENT_UNANSWERED') }}</span>{% endif %}{% if row.STALE %}<span class="vc-badge">{{ lang('VC_CONTENT_STALE') }}</span>{% endif %}{% if row.SHORT %}<span class="vc-badge vc-badge-info">{{ lang('VC_CONTENT_SHORT') }}</span>{% endif %}{% if row.DUPLICATE %}<span class="vc-badge vc-badge-error">{{ lang('VC_CONTENT_DUPLICATE') }}</span>{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="vc-empty">{{ lang('VC_AUDIT_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}{% endif %}
+{% endif %}
+
+{# ================================================================ BOTS #}
+{% if VC_TAB == 'bots' %}
+<p class="vc-lead">{{ lang('VC_BOTS_EXPLAIN') }}</p>
+{% if not VC_BOTS %}<div class="vc-alert vc-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_HINT_FEATURE_OFF') }}</p></div>{% endif %}
+<div class="vc-columns">
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-bar-chart fa-fw" aria-hidden="true"></i> {{ lang('VC_BOTS_SUMMARY') }}</h3>
+	<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_BOT_NAME') }}</th><th class="vc-num">{{ lang('VC_AUDIT_COUNT') }}</th><th>{{ lang('VC_BOT_LAST') }}</th></tr></thead><tbody>
+	{% for row in vc_bots_rows %}<tr><td><i class="icon fa-android fa-fw vc-muted" aria-hidden="true"></i> {{ row.NAME|e }}</td><td class="vc-num"><strong>{{ row.COUNT }}</strong></td><td class="vc-nowrap">{{ row.LAST|e }}</td></tr>{% else %}<tr><td colspan="3" class="vc-empty">{{ lang('VC_BOTS_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-history fa-fw" aria-hidden="true"></i> {{ lang('VC_BOTS_RECENT') }}</h3>
+	<div class="vc-table vc-table-scroll" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_BOT_NAME') }}</th><th>{{ lang('VC_BOT_LAST') }}</th><th>{{ lang('VC_BOT_PAGE') }}</th></tr></thead><tbody>
+	{% for row in vc_bot_visits %}<tr><td>{{ row.NAME|e }}</td><td class="vc-nowrap">{{ row.TIME|e }}</td><td><span class="vc-badge {% if row.TOPIC %}vc-badge-info{% endif %}">{% if row.TOPIC %}{{ lang('VC_AUDIT_TOPIC') }}{% else %}{{ lang('VC_BOT_FORUM') }}{% endif %}</span> #{{ row.ID }}</td></tr>{% else %}<tr><td colspan="3" class="vc-empty">{{ lang('VC_BOTS_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+</div>
+<form method="post" action="{{ U_ACTION }}" class="vc-danger">
+	<h3><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i> {{ lang('VC_DANGER_ZONE') }}</h3>
+	<label class="vc-check"><input type="checkbox" name="vc_bots_confirm" value="1" required data-vc-arm="vc_bots_clear_btn"> {{ lang('VC_BOTS_CONFIRM') }}</label>
+	<button class="button2 vc-btn-danger" id="vc_bots_clear_btn" type="submit" name="vc_bots_clear" value="1"><i class="icon fa-trash fa-fw" aria-hidden="true"></i> {{ lang('VC_BOTS_CLEAR') }}</button>{{ S_FORM_TOKEN }}
+</form>
+{% endif %}
+
+{# ================================================================ LINK SUGGESTIONS #}
+{% if VC_TAB == 'links' %}
+<p class="vc-lead">{{ lang('VC_LINK_EXPLAIN') }}</p>
+<form method="post" action="{{ U_ACTION }}" class="vc-card vc-inline-form">
+	<div class="vc-field"><label for="vc_link_topic">{{ lang('VC_LINK_TOPIC') }}</label><input type="number" id="vc_link_topic" name="vc_link_topic" min="1" required></div>
+	<button type="submit" class="button1" name="vc_link_audit" value="1"><i class="icon fa-search fa-fw" aria-hidden="true"></i> {{ lang('VC_AUDIT_RUN') }}</button>{{ S_FORM_TOKEN }}
+</form>
+{% if VC_LINK_RUN %}{% if VC_LINK_FOUND %}
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-link fa-fw" aria-hidden="true"></i> {{ lang('VC_MAP_SUGGEST') }}</h3>
+	<ol class="vc-link-list">{% for row in vc_related %}<li><a href="{{ row.URL|e('html_attr') }}" target="_blank" rel="noopener">{{ row.TITLE|e }}</a></li>{% else %}<li class="vc-empty">{{ lang('VC_AUDIT_NONE') }}</li>{% endfor %}</ol>
+</section>
+{% else %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_LINK_NOT_FOUND') }}</p></div>{% endif %}{% endif %}
+{% endif %}
+
+{# ================================================================ SEARCH CONSOLE #}
+{% if VC_TAB == 'search' %}
+{% if VC_SEARCH_ERROR %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_SEARCH_ERROR') }}</p></div>{% endif %}
+{% if VC_HISTORY_SAVED or VC_API_SAVED %}<div class="vc-alert vc-alert-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_HISTORY_SAVED') }}</p></div>{% endif %}
+{% if VC_HISTORY_ERROR %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_HISTORY_ERROR') }}</p></div>{% endif %}
+
+<div class="vc-columns">
+<section class="vc-card" id="vc-search-console">
+	<h3 class="vc-card-title"><i class="icon fa-cloud fa-fw" aria-hidden="true"></i> {{ lang('VC_API_TITLE') }}</h3>
+	<p class="vc-muted">{{ lang('VC_API_EXPLAIN') }}</p>
+	{% if VC_API_ERROR %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_API_ERROR') }}</p></div>{% endif %}
+	{% if VC_API_OK %}<div class="vc-alert vc-alert-ok"><i class="icon fa-plug fa-fw" aria-hidden="true"></i><p>{{ lang('VC_API_OK') }}</p></div>{% endif %}
+	<form method="post" action="{{ U_ACTION }}" class="vc-actions"><button class="button2" type="submit" name="vc_api_test" value="1"><i class="icon fa-plug fa-fw" aria-hidden="true"></i> {{ lang('VC_API_TEST') }}</button>{{ S_FORM_TOKEN }}</form>
+	{% if vc_api_sites|length %}
+	<form method="post" action="{{ U_ACTION }}">
+		<div class="vc-form-grid">
+			<div class="vc-field vc-field-wide"><label for="vc_api_site">{{ lang('VC_API_PROPERTY') }}</label><select name="vc_api_site" id="vc_api_site">{% for site in vc_api_sites %}<option value="{{ site.URL|e('html_attr') }}">{{ site.URL|e }}</option>{% endfor %}</select></div>
+			<div class="vc-field"><label for="vc_api_start">{{ lang('VC_HISTORY_START') }}</label><input type="date" name="vc_api_start" id="vc_api_start" required></div>
+			<div class="vc-field"><label for="vc_api_end">{{ lang('VC_HISTORY_END') }}</label><input type="date" name="vc_api_end" id="vc_api_end" required></div>
+			<div class="vc-field"><label for="vc_api_type">{{ lang('VC_SEARCH_TYPE') }}</label><select name="vc_api_type" id="vc_api_type"><option value="queries">{{ lang('VC_SEARCH_QUERIES') }}</option><option value="pages">{{ lang('VC_SEARCH_PAGES') }}</option></select></div>
+		</div>
+		<label class="vc-check"><input type="checkbox" name="vc_api_store" value="1"> {{ lang('VC_HISTORY_STORE') }}</label>
+		<div class="vc-actions"><button class="button1" type="submit" name="vc_api_import" value="1"><i class="icon fa-download fa-fw" aria-hidden="true"></i> {{ lang('VC_API_IMPORT') }}</button>{{ S_FORM_TOKEN }}</div>
+	</form>
+	{% endif %}
+</section>
+
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-upload fa-fw" aria-hidden="true"></i> {{ lang('VC_SEARCH_CSV') }}</h3>
+	<p class="vc-muted">{{ lang('VC_SEARCH_EXPLAIN') }}</p>
+	<form method="post" action="{{ U_ACTION }}" enctype="multipart/form-data">
+		<div class="vc-form-grid">
+			<div class="vc-field vc-field-wide"><label for="vc_search_file">{{ lang('VC_SEARCH_FILE') }}</label><input type="file" name="vc_search_file" id="vc_search_file" accept=".csv,text/csv" required></div>
+			<div class="vc-field"><label for="vc_search_start">{{ lang('VC_HISTORY_START') }}</label><input type="date" name="vc_search_start" id="vc_search_start"></div>
+			<div class="vc-field"><label for="vc_search_end">{{ lang('VC_HISTORY_END') }}</label><input type="date" name="vc_search_end" id="vc_search_end"></div>
+		</div>
+		<label class="vc-check"><input type="checkbox" name="vc_search_store" value="1"> {{ lang('VC_HISTORY_STORE') }}</label>
+		<div class="vc-actions"><button class="button1" type="submit" name="vc_search_import" value="1"><i class="icon fa-bar-chart fa-fw" aria-hidden="true"></i> {{ lang('VC_SEARCH_IMPORT') }}</button>{{ S_FORM_TOKEN }}</div>
+	</form>
+</section>
+</div>
+
+{% if VC_SEARCH_RESULT %}
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-pie-chart fa-fw" aria-hidden="true"></i> {% if VC_SEARCH_TYPE == 'queries' %}{{ lang('VC_SEARCH_QUERIES') }}{% else %}{{ lang('VC_SEARCH_PAGES') }}{% endif %}</h3>
+	<div class="vc-stats">{% for key, value in {'VC_SEARCH_COUNT': VC_SEARCH_COUNT, 'VC_SEARCH_CLICKS': VC_SEARCH_CLICKS, 'VC_SEARCH_IMPRESSIONS': VC_SEARCH_IMPRESSIONS, 'VC_SEARCH_CTR': VC_SEARCH_CTR ~ '%', 'VC_SEARCH_POSITION': VC_SEARCH_POSITION} %}<div class="vc-stat"><strong>{{ value }}</strong><span>{{ lang(key) }}</span></div>{% endfor %}</div>
+	<p class="vc-muted">{{ lang('VC_SEARCH_SCOPE') }}</p>
+	<div class="vc-table vc-table-scroll" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_SEARCH_ITEM') }}</th><th class="vc-num">{{ lang('VC_SEARCH_CLICKS') }}</th><th class="vc-num">{{ lang('VC_SEARCH_IMPRESSIONS') }}</th><th class="vc-num">CTR</th><th class="vc-num">{{ lang('VC_SEARCH_POSITION') }}</th><th>{{ lang('VC_SEARCH_OPPORTUNITY') }}</th></tr></thead><tbody>
+	{% for row in vc_search_rows %}<tr><td class="vc-break">{{ row.LABEL|e }}</td><td class="vc-num">{{ row.CLICKS }}</td><td class="vc-num">{{ row.IMPRESSIONS }}</td><td class="vc-num">{{ row.CTR }}%</td><td class="vc-num">{{ row.POSITION }}</td><td>{% if row.OPPORTUNITY %}<span class="vc-badge vc-badge-warn">{{ lang('YES') }}</span>{% else %}<span class="vc-muted">—</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-archive fa-fw" aria-hidden="true"></i> {{ lang('VC_HISTORY_TITLE') }}</h3>
+	<p class="vc-muted">{{ lang('VC_HISTORY_EXPLAIN') }}</p>
+	{% if vc_history_reports %}
+	<form method="post" action="{{ U_ACTION }}">
+		<div class="vc-form-grid">
+			<div class="vc-field vc-field-wide"><label for="vc_search_old">{{ lang('VC_HISTORY_OLD') }}</label><select name="vc_search_old" id="vc_search_old">{% for row in vc_history_reports %}<option value="{{ row.REPORT_ID }}"{% if loop.index == 2 %} selected{% endif %}>#{{ row.REPORT_ID }} — {{ row.PERIOD_START }} / {{ row.PERIOD_END }} — {% if row.REPORT_TYPE == 'queries' %}{{ lang('VC_SEARCH_QUERIES') }}{% else %}{{ lang('VC_SEARCH_PAGES') }}{% endif %}</option>{% endfor %}</select></div>
+			<div class="vc-field vc-field-wide"><label for="vc_search_new">{{ lang('VC_HISTORY_NEW') }}</label><select name="vc_search_new" id="vc_search_new">{% for row in vc_history_reports %}<option value="{{ row.REPORT_ID }}">#{{ row.REPORT_ID }} — {{ row.PERIOD_START }} / {{ row.PERIOD_END }} — {% if row.REPORT_TYPE == 'queries' %}{{ lang('VC_SEARCH_QUERIES') }}{% else %}{{ lang('VC_SEARCH_PAGES') }}{% endif %}</option>{% endfor %}</select></div>
+		</div>
+		<div class="vc-actions"><button type="submit" class="button1" name="vc_search_compare" value="1"><i class="icon fa-exchange fa-fw" aria-hidden="true"></i> {{ lang('VC_HISTORY_COMPARE') }}</button>{{ S_FORM_TOKEN }}</div>
+	</form>
+	{% endif %}
+
+	{% if vc_history_metrics %}
+	<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_HISTORY_METRIC') }}</th><th class="vc-num">{{ lang('VC_HISTORY_OLD') }}</th><th class="vc-num">{{ lang('VC_HISTORY_NEW') }}</th><th class="vc-num">{{ lang('VC_HISTORY_DELTA') }}</th></tr></thead><tbody>{% for row in vc_history_metrics %}<tr><td>{{ lang(row.KEY) }}</td><td class="vc-num">{{ row.OLD }}</td><td class="vc-num">{{ row.NEW }}</td><td class="vc-num {% if row.DELTA > 0 %}vc-up{% elseif row.DELTA < 0 %}vc-down{% endif %}">{% if row.DELTA > 0 %}+{% endif %}{{ row.DELTA }}</td></tr>{% endfor %}</tbody></table></div>
+	<h4>{{ lang('VC_HISTORY_MATCHED') }}</h4>
+	<div class="vc-table vc-table-scroll" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_SEARCH_ITEM') }}</th><th class="vc-num">{{ lang('VC_HISTORY_OLD') }}</th><th class="vc-num">{{ lang('VC_HISTORY_NEW') }}</th><th class="vc-num">{{ lang('VC_HISTORY_DELTA') }}</th></tr></thead><tbody>{% for row in vc_history_items %}<tr><td class="vc-break">{{ row.LABEL|e }}</td><td class="vc-num">{{ row.OLD }}</td><td class="vc-num">{{ row.NEW }}</td><td class="vc-num {% if row.DELTA > 0 %}vc-up{% elseif row.DELTA < 0 %}vc-down{% endif %}">{% if row.DELTA > 0 %}+{% endif %}{{ row.DELTA }}</td></tr>{% else %}<tr><td colspan="4" class="vc-empty">{{ lang('VC_AUDIT_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+	{% endif %}
+
+	<ul class="vc-report-list">
+	{% for row in vc_history_reports %}
+		<li>
+			<form method="post" action="{{ U_ACTION }}" class="vc-report">
+				<span class="vc-report-id">#{{ row.REPORT_ID }}</span>
+				<span class="vc-report-period"><i class="icon fa-calendar fa-fw" aria-hidden="true"></i> {{ row.PERIOD_START }} → {{ row.PERIOD_END }}</span>
+				<span class="vc-badge {% if row.REPORT_TYPE == 'queries' %}vc-badge-info{% endif %}">{% if row.REPORT_TYPE == 'queries' %}{{ lang('VC_SEARCH_QUERIES') }}{% else %}{{ lang('VC_SEARCH_PAGES') }}{% endif %}</span>
+				<span class="vc-report-actions">
+					<input type="hidden" name="vc_search_id" value="{{ row.REPORT_ID }}">
+					<button class="button2" type="submit" name="vc_search_open" value="1"><i class="icon fa-folder-open-o fa-fw" aria-hidden="true"></i> {{ lang('VC_HISTORY_OPEN') }}</button>
+					<label class="vc-check"><input type="checkbox" name="vc_search_confirm" value="1" data-vc-arm="vc_search_delete_{{ row.REPORT_ID }}"> {{ lang('VC_HISTORY_CONFIRM') }}</label>
+					<button class="button2 vc-btn-danger" id="vc_search_delete_{{ row.REPORT_ID }}" type="submit" name="vc_search_delete" value="1"><i class="icon fa-trash fa-fw" aria-hidden="true"></i> {{ lang('DELETE') }}</button>
+					{{ S_FORM_TOKEN }}
+				</span>
+			</form>
+		</li>
+	{% else %}
+		<li class="vc-empty">{{ lang('VC_HISTORY_EMPTY') }}</li>
+	{% endfor %}
+	</ul>
+</section>
+{% endif %}
+
+{# ================================================================ MAINTENANCE #}
+{% if VC_TAB == 'maintenance' %}
+<p class="vc-lead">{{ lang('VC_MAINTENANCE_EXPLAIN') }}</p>
+<form method="post" action="{{ U_ACTION }}">
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-clock-o fa-fw" aria-hidden="true"></i> {{ lang('VC_MAINTENANCE_AUTO') }}</h3>
+	<div class="vc-setting">
+		<div class="vc-setting-text"><span class="vc-setting-label" id="vc_maintenance_label">{{ lang('VC_MAINTENANCE_AUTO') }}</span></div>
+		<div class="vc-switch" role="radiogroup" aria-labelledby="vc_maintenance_label">
+			<input type="radio" id="vc_maintenance_1" name="vc_maintenance" value="1"{% if VC_MAINTENANCE_ENABLED %} checked{% endif %}><label for="vc_maintenance_1">{{ lang('YES') }}</label>
+			<input type="radio" id="vc_maintenance_0" name="vc_maintenance" value="0"{% if not VC_MAINTENANCE_ENABLED %} checked{% endif %}><label for="vc_maintenance_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	<dl class="vc-facts">
+		<div><dt>{{ lang('VC_MAINTENANCE_LAST') }}</dt><dd>{{ VC_MAINTENANCE_LAST|e }}</dd></div>
+		<div><dt>{{ lang('VC_MAINTENANCE_CLEANUP') }}</dt><dd>{{ VC_MAINTENANCE_CLEANUP|e }}</dd></div>
+	</dl>
+	<div class="vc-actions">
+		<button class="button1" type="submit" name="vc_maintenance_save" value="1"><i class="icon fa-save fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>
+		<button class="button2" type="submit" name="vc_maintenance_run" value="1"><i class="icon fa-eraser fa-fw" aria-hidden="true"></i> {{ lang('VC_MAINTENANCE_RUN') }}</button>
+		{{ S_FORM_TOKEN }}
+	</div>
+</section>
+</form>
+{% endif %}
+
+{# ================================================================ BATCH AUDIT #}
+{% if VC_TAB == 'batch' %}
+<p class="vc-lead">{{ lang('VC_BATCH_EXPLAIN') }}</p>
+{% if VC_BATCH_ERROR %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_BATCH_ERROR') }}</p></div>{% endif %}
+<form method="post" action="{{ U_ACTION }}" class="vc-actions"><button class="button1" type="submit" name="vc_batch_start" value="1"><i class="icon fa-plus fa-fw" aria-hidden="true"></i> {{ lang('VC_BATCH_START') }}</button>{{ S_FORM_TOKEN }}</form>
+{% for row in vc_batch_runs %}
+<section class="vc-card vc-run">
+	<div class="vc-run-head">
+		<h3 class="vc-card-title">#{{ row.RUN_ID }} <span class="vc-muted">— {{ row.DATE|e }}</span></h3>
+		{% if row.FINISHED %}<span class="vc-pill vc-pill-on">{{ lang('VC_BATCH_DONE') }}</span>{% else %}<span class="vc-pill vc-pill-warn">{{ lang('VC_BATCH_PENDING') }}</span>{% endif %}
+	</div>
+	<div class="vc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ row.PROGRESS }}"><span style="width: {{ row.PROGRESS }}%"></span></div>
+	<p class="vc-muted">{{ row.PROGRESS }}% — {{ row.SCANNED }} / {{ row.EXPECTED }}</p>
+	<div class="vc-stats vc-stats-compact">
+	{% for key, value in {'VC_AUDIT_SHORT': row.SHORT_TITLE, 'VC_AUDIT_EMPTY': row.EMPTY_POST, 'VC_AUDIT_FALLBACK': row.FALLBACK, 'VC_BATCH_UNANSWERED': row.UNANSWERED, 'VC_BATCH_STALE': row.STALE, 'VC_BATCH_SHORT': row.SHORT_CONTENT} %}<div class="vc-stat{% if value %} vc-stat-warn{% endif %}"><strong>{{ value }}</strong><span>{{ lang(key) }}</span></div>{% endfor %}
+	</div>
+	<form method="post" action="{{ U_ACTION }}" class="vc-actions">
+		<input type="hidden" name="vc_batch_id" value="{{ row.RUN_ID }}"><input type="hidden" name="vc_batch_cursor" value="{{ row.CURSOR_ID }}">
+		{% if not row.FINISHED %}<button class="button1" type="submit" name="vc_batch_step" value="1"><i class="icon fa-step-forward fa-fw" aria-hidden="true"></i> {{ lang('VC_BATCH_STEP') }}</button>{% endif %}
+		<span class="vc-spacer"></span>
+		<label class="vc-check"><input type="checkbox" name="vc_batch_confirm" value="1" data-vc-arm="vc_batch_delete_{{ row.RUN_ID }}"> {{ lang('VC_BATCH_CONFIRM') }}</label>
+		<button class="button2 vc-btn-danger" id="vc_batch_delete_{{ row.RUN_ID }}" type="submit" name="vc_batch_delete" value="1"><i class="icon fa-trash fa-fw" aria-hidden="true"></i> {{ lang('DELETE') }}</button>{{ S_FORM_TOKEN }}
+	</form>
+</section>
+{% else %}
+<div class="vc-empty-state"><i class="icon fa-tasks" aria-hidden="true"></i><p>{{ lang('VC_BATCH_EMPTY') }}</p></div>
+{% endfor %}
+{% endif %}
+
+{# ================================================================ BROKEN LINKS #}
+{% if VC_TAB == 'broken' %}
+<p class="vc-lead">{{ lang('VC_BROKEN_EXPLAIN') }}</p>
+{% if VC_BOARD_DISABLED %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_BOARD_DISABLED') }}</p></div>{% else %}
+<form method="post" action="{{ U_ACTION }}" class="vc-card vc-inline-form">
+	<div class="vc-field"><label for="vc_broken_filter">{{ lang('VC_BROKEN_FILTER') }}</label><select id="vc_broken_filter" name="vc_broken_filter">
+	{% for type in ['all', 'topic', 'post', 'forum', 'attachment'] %}<option value="{{ type }}"{% if VC_BROKEN_FILTER == type %} selected{% endif %}>{{ lang('VC_BROKEN_' ~ type|upper) }}</option>{% endfor %}</select></div>
+	<button class="button1" type="submit" name="vc_broken_scan" value="1"><i class="icon fa-play fa-fw" aria-hidden="true"></i> {{ lang('VC_BROKEN_START') }}</button>
+	{% if VC_BROKEN_MORE %}<button class="button2" type="submit" name="vc_broken_next" value="{{ VC_BROKEN_CURSOR }}"><i class="icon fa-step-forward fa-fw" aria-hidden="true"></i> {{ lang('VC_BATCH_STEP') }}</button>{% endif %}
+	{{ S_FORM_TOKEN }}
+</form>
+{% if VC_BROKEN_RESULT %}
+<div class="vc-stats">
+	<div class="vc-stat"><strong>{{ VC_BROKEN_POSTS|default(0) }}</strong><span>{{ lang('VC_BROKEN_POSTS') }}</span></div>
+	<div class="vc-stat"><strong>{{ VC_BROKEN_CHECKED|default(0) }}</strong><span>{{ lang('VC_BROKEN_CHECKED') }}</span></div>
+	<div class="vc-stat{% if VC_BROKEN_COUNT %} vc-stat-error{% endif %}"><strong>{{ VC_BROKEN_COUNT|default(0) }}</strong><span>{{ lang('VC_BROKEN_COUNT') }}</span></div>
+</div>
+{% if VC_BROKEN_LIMITED %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_BROKEN_LIMITED') }}</p></div>{% endif %}
+<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_BROKEN_SOURCE') }}</th><th>{{ lang('VC_BROKEN_FILTER') }}</th><th class="vc-num">ID</th><th>{{ lang('VC_BROKEN_STATUS') }}</th></tr></thead><tbody>
+{% for row in vc_broken_rows %}<tr><td><a href="{{ row.URL|e('html_attr') }}" target="_blank" rel="noopener">#{{ row.SOURCE }}</a></td><td>{{ lang(row.TYPE) }}</td><td class="vc-num">{{ row.TARGET }}</td><td><span class="vc-badge {% if row.STATUS == 'VC_BROKEN_MISSING' %}vc-badge-error{% else %}vc-badge-warn{% endif %}">{{ lang(row.STATUS) }}</span></td></tr>{% else %}<tr><td colspan="4" class="vc-empty">{{ lang('VC_AUDIT_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}{% endif %}
+{% endif %}
+
+{# ================================================================ REFERENCE MAP #}
+{% if VC_TAB == 'map' %}
+<p class="vc-lead">{{ lang('VC_MAP_EXPLAIN') }}</p>
+{% if VC_BOARD_DISABLED %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_BOARD_DISABLED') }}</p></div>{% else %}
+{% if not VC_MAP_RUN %}
+<div class="vc-empty-state"><i class="icon fa-sitemap" aria-hidden="true"></i><p>{{ lang('VC_MAP_EMPTY') }}</p>
+<form method="post" action="{{ U_ACTION }}"><button class="button1" type="submit" name="vc_map_start" value="1"><i class="icon fa-play fa-fw" aria-hidden="true"></i> {{ lang('VC_BATCH_START') }}</button>{{ S_FORM_TOKEN }}</form></div>
+{% else %}
+<section class="vc-card vc-run">
+	<div class="vc-run-head">
+		<h3 class="vc-card-title">#{{ VC_MAP_ID }}</h3>
+		{% if VC_MAP_DONE %}<span class="vc-pill vc-pill-on">{{ lang('VC_BATCH_DONE') }}</span>{% else %}<span class="vc-pill vc-pill-warn">{{ lang('VC_BATCH_PENDING') }}</span>{% endif %}
+	</div>
+	<div class="vc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ VC_MAP_PROGRESS }}"><span style="width: {{ VC_MAP_PROGRESS }}%"></span></div>
+	<p class="vc-muted">{{ VC_MAP_PROGRESS }}% — {{ VC_MAP_SCANNED }} / {{ VC_MAP_EXPECTED }}</p>
+	{% if VC_MAP_LIMITED %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_MAP_LIMITED') }}</p></div>{% endif %}
+	<form method="post" action="{{ U_ACTION }}" class="vc-actions">
+		<input type="hidden" name="vc_map_id" value="{{ VC_MAP_ID }}"><input type="hidden" name="vc_map_cursor" value="{{ VC_MAP_CURSOR }}">
+		{% if not VC_MAP_DONE %}<button class="button1" type="submit" name="vc_map_step" value="1"><i class="icon fa-step-forward fa-fw" aria-hidden="true"></i> {{ lang('VC_BATCH_STEP') }}</button>{% endif %}
+		<span class="vc-spacer"></span>
+		<label class="vc-check"><input type="checkbox" name="vc_map_confirm" value="1" data-vc-arm="vc_map_delete_btn"> {{ lang('VC_BATCH_CONFIRM') }}</label>
+		<button class="button2 vc-btn-danger" id="vc_map_delete_btn" type="submit" name="vc_map_delete" value="1"><i class="icon fa-trash fa-fw" aria-hidden="true"></i> {{ lang('DELETE') }}</button>{{ S_FORM_TOKEN }}
+	</form>
+</section>
+{% if VC_MAP_DONE %}
+<form method="post" action="{{ U_ACTION }}" class="vc-card vc-inline-form">
+	<div class="vc-field"><label for="vc_map_filter">{{ lang('VC_BROKEN_FILTER') }}</label><select name="vc_map_filter" id="vc_map_filter"><option value="orphan"{% if VC_MAP_FILTER == 'orphan' %} selected{% endif %}>{{ lang('VC_MAP_ORPHAN') }}</option><option value="all"{% if VC_MAP_FILTER == 'all' %} selected{% endif %}>{{ lang('VC_BROKEN_ALL') }}</option></select></div>
+	<button class="button1" type="submit" name="vc_map_after" value="0"><i class="icon fa-filter fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}
+</form>
+{% if VC_LINK_RUN %}
+<section class="vc-card vc-highlight">
+	<h3 class="vc-card-title"><i class="icon fa-lightbulb-o fa-fw" aria-hidden="true"></i> {{ lang('VC_MAP_SUGGEST') }}</h3>
+	<ol class="vc-link-list">{% for row in vc_related %}<li><a href="{{ row.URL|e('html_attr') }}" target="_blank" rel="noopener">{{ row.TITLE|e }}</a></li>{% else %}<li class="vc-empty">{{ lang('VC_AUDIT_NONE') }}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+<form method="post" action="{{ U_ACTION }}">
+	<input type="hidden" name="vc_map_filter" value="{{ VC_MAP_FILTER }}">
+	<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_BROKEN_TOPIC') }}</th><th class="vc-num">{{ lang('VC_MAP_IN') }}</th><th class="vc-num">{{ lang('VC_MAP_OUT') }}</th><th></th></tr></thead><tbody>{% for row in vc_map_rows %}<tr><td><a href="{{ row.URL|e('html_attr') }}" target="_blank" rel="noopener">{{ row.TITLE|e }}</a></td><td class="vc-num">{% if row.INCOMING %}{{ row.INCOMING }}{% else %}<span class="vc-badge vc-badge-warn">0</span>{% endif %}</td><td class="vc-num">{{ row.OUTGOING }}</td><td class="vc-right"><button class="button2" type="submit" name="vc_map_suggest" value="{{ row.ID }}"><i class="icon fa-lightbulb-o fa-fw" aria-hidden="true"></i> {{ lang('VC_MAP_SUGGEST') }}</button></td></tr>{% else %}<tr><td colspan="4" class="vc-empty">{{ lang('VC_AUDIT_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+	{% if VC_MAP_MORE %}<div class="vc-actions"><button class="button2" type="submit" name="vc_map_after" value="{{ VC_MAP_AFTER }}">{{ lang('NEXT') }} <i class="icon fa-chevron-right fa-fw" aria-hidden="true"></i></button></div>{% endif %}
+	{{ S_FORM_TOKEN }}
+</form>
+{% endif %}{% endif %}{% endif %}
+{% endif %}
+
+{# ================================================================ TRENDS #}
+{% if VC_TAB == 'trends' %}
+<p class="vc-lead">{{ lang('VC_TRENDS_EXPLAIN') }}</p>
+<form method="post" action="{{ U_ACTION }}">
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-sliders fa-fw" aria-hidden="true"></i> {{ lang('ACP_VC_SETTINGS') }}</h3>
+	{% for key, enabled in {'vc_trends': VC_TRENDS_ENABLED, 'vc_trends_public': VC_TRENDS_PUBLIC} %}
+	<div class="vc-setting">
+		<div class="vc-setting-text"><span class="vc-setting-label" id="{{ key }}_label">{% if key == 'vc_trends' %}{{ lang('VC_TRENDS_ENABLE') }}{% else %}{{ lang('VC_TRENDS_PUBLIC') }}{% endif %}</span></div>
+		<div class="vc-switch" role="radiogroup" aria-labelledby="{{ key }}_label">
+			<input type="radio" id="{{ key }}_1" name="{{ key }}" value="1"{% if enabled %} checked{% endif %}><label for="{{ key }}_1">{{ lang('YES') }}</label>
+			<input type="radio" id="{{ key }}_0" name="{{ key }}" value="0"{% if not enabled %} checked{% endif %}><label for="{{ key }}_0">{{ lang('NO') }}</label>
+		</div>
+	</div>
+	{% endfor %}
+	<div class="vc-setting">
+		<div class="vc-setting-text"><label class="vc-setting-label" for="vc_trends_retention">{{ lang('VC_TRENDS_RETENTION') }}</label><span class="vc-setting-explain">31–365</span></div>
+		<input class="vc-number" type="number" id="vc_trends_retention" name="vc_trends_retention" min="31" max="365" value="{{ VC_TRENDS_RETENTION }}">
+	</div>
+	<dl class="vc-facts">
+		<div><dt>{{ lang('VC_TRENDS_LAST') }}</dt><dd>{{ VC_TRENDS_LAST|e }}</dd></div>
+		<div><dt>{{ lang('VC_TRENDS_CURSOR') }}</dt><dd>{{ VC_TRENDS_CURSOR }}</dd></div>
+	</dl>
+	<div class="vc-actions"><button class="button1" type="submit" name="vc_trends_save" value="1"><i class="icon fa-save fa-fw" aria-hidden="true"></i> {{ lang('SUBMIT') }}</button>{{ S_FORM_TOKEN }}</div>
+</section>
+</form>
+<div class="vc-columns">
+{% for period in vc_trend_periods %}
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-line-chart fa-fw" aria-hidden="true"></i> {{ period.DAYS }} {{ lang('VC_TRENDS_DAYS') }}</h3>
+	<div class="vc-table vc-table-scroll" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th class="vc-num">#</th><th>{{ lang('VC_AUDIT_TOPIC') }}</th><th class="vc-num">{{ lang('VC_TRENDS_GROWTH') }}</th></tr></thead><tbody>
+	{% for topic in period.topics %}<tr><td class="vc-num vc-muted">{{ loop.index }}</td><td><a href="{{ topic.URL|e('html_attr') }}" target="_blank" rel="noopener">{{ topic.TITLE|e }}</a></td><td class="vc-num vc-up">+{{ topic.GROWTH }}</td></tr>{% else %}<tr><td colspan="3" class="vc-empty">{{ lang('VC_TRENDS_EMPTY') }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% endfor %}
+</div>
+{% endif %}
+
+{# ================================================================ SEO DIAGNOSTICS #}
+{% if VC_TAB == 'seo' %}
+<p class="vc-lead">{{ lang('VC_SEO_EXPLAIN') }}</p>
+<form method="post" action="{{ U_ACTION }}">
+<section class="vc-card">
+	<div class="vc-field"><label for="vc_seo_html">{{ lang('VC_SEO_HTML') }}</label><textarea id="vc_seo_html" name="vc_seo_html" rows="12" class="vc-mono" spellcheck="false" required></textarea></div>
+	<div class="vc-field"><label for="vc_seo_robots">{{ lang('VC_SEO_ROBOTS') }}</label><textarea id="vc_seo_robots" name="vc_seo_robots" rows="5" class="vc-mono" spellcheck="false"></textarea></div>
+	<div class="vc-actions"><button class="button1" type="submit" name="vc_seo_scan" value="1"><i class="icon fa-stethoscope fa-fw" aria-hidden="true"></i> {{ lang('VC_AUDIT_RUN') }}</button>{{ S_FORM_TOKEN }}</div>
+</section>
+</form>
+{% if VC_SEO_ERROR %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_SEO_ERROR') }}</p></div>{% endif %}
+{% if VC_SEO_DONE %}
+<section class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-clipboard fa-fw" aria-hidden="true"></i> {{ lang('VC_AUDIT_FINDINGS') }}</h3>
+	<ul class="vc-findings">{% for row in vc_seo_rows %}<li><span class="vc-badge {% if row.KEY == 'VC_SEO_ROBOTS_SITEMAP' %}vc-badge-info{% else %}vc-badge-warn{% endif %}">{{ row.COUNT }}</span> {{ lang(row.KEY) }}</li>{% else %}<li class="vc-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i> {{ lang('VC_SEO_CLEAN') }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endif %}
+
+</main>
+</div>
+</div>
+
+{% include 'overall_footer.html' %}

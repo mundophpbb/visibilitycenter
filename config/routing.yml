@@ -1,0 +1,7 @@
+mundophpbb_visibilitycenter_sitemap:
+    path: /visibility/sitemap/{part}.xml
+    defaults: { _controller: 'mundophpbb.visibilitycenter.sitemap:index', part: index }
+    requirements: { part: 'index|forums|extensions|[1-9][0-9]{0,4}' }
+mundophpbb_visibilitycenter_discovery:
+    path: /visibility/discover
+    defaults: { _controller: 'mundophpbb.visibilitycenter.discovery:index' }

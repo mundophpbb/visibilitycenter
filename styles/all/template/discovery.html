@@ -1,0 +1,61 @@
+{% INCLUDECSS '@mundophpbb_visibilitycenter/discovery.css' %}
+{% include 'overall_header.html' %}
+
+<div class="vc-discovery">
+
+<div class="panel bg3 vc-disc-hero">
+	<div class="inner">
+		<span class="vc-disc-hero-icon" aria-hidden="true"><i class="icon fa-compass fa-fw"></i></span>
+		<div class="vc-disc-hero-text">
+			<h2 class="vc-disc-title">{{ lang('VC_DISC_TITLE') }}{% if VC_FORUM_NAME %} <span class="vc-disc-scope">&raquo; {{ VC_FORUM_NAME|e }}</span>{% endif %}</h2>
+			<p>{{ lang('VC_DISC_INTRO') }}</p>
+		</div>
+	</div>
+</div>
+
+{% if vc_forums|length %}
+<nav class="vc-disc-filter" aria-label="{{ lang('VC_DISC_FILTER')|e('html_attr') }}">
+	<span class="vc-disc-filter-label"><i class="icon fa-filter fa-fw" aria-hidden="true"></i> {{ lang('VC_DISC_FILTER') }}</span>
+	<ul class="vc-disc-chips">
+		<li><a class="button{% if not VC_FILTERED %} vc-chip-active{% endif %}" href="{{ U_VC_ALL }}"{% if not VC_FILTERED %} aria-current="page"{% endif %}><span>{{ lang('VC_DISC_ALL') }}</span></a></li>
+		{% for forum in vc_forums %}<li><a class="button{% if forum.SELECTED %} vc-chip-active{% endif %}" href="{{ forum.URL }}"{% if forum.SELECTED %} aria-current="page"{% endif %}><span>{{ forum.NAME|e }}</span></a></li>{% endfor %}
+	</ul>
+</nav>
+{% endif %}
+
+<div class="vc-disc-grid">
+{% for section in vc_sections %}
+	<section class="forabg vc-disc-card vc-disc-{{ section.KEY }}" aria-labelledby="vc-disc-h-{{ section.KEY }}">
+		<div class="inner">
+			<ul class="topiclist">
+				<li class="header"><dl><dt><div class="list-inner vc-disc-card-head" id="vc-disc-h-{{ section.KEY }}"><i class="icon {{ section.ICON }} fa-fw" aria-hidden="true"></i> {{ section.TITLE }}</div></dt></dl></li>
+			</ul>
+			<ol class="topiclist topics vc-disc-list">
+			{% for topic in section.topics %}
+				<li class="row {% if loop.index is odd %}bg1{% else %}bg2{% endif %}">
+					<span class="vc-disc-rank" aria-hidden="true">{{ loop.index }}</span>
+					<div class="vc-disc-body">
+						<a class="topictitle" href="{{ topic.URL }}">{{ topic.TITLE|e }}</a>
+						<div class="vc-disc-meta">
+							<span title="{{ lang('VC_DISC_VIEWS')|e('html_attr') }}"><i class="icon fa-eye fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('VC_DISC_VIEWS') }}:</span> {{ topic.VIEWS }}</span>
+							<span title="{{ lang('VC_DISC_REPLIES')|e('html_attr') }}"><i class="icon fa-comment-o fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('VC_DISC_REPLIES') }}:</span> {{ topic.REPLIES }}</span>
+							<span title="{{ lang('VC_DISC_LAST')|e('html_attr') }}"><i class="icon fa-clock-o fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('VC_DISC_LAST') }}:</span> <time datetime="{{ topic.LAST_ISO }}">{{ topic.LAST|e }}</time></span>
+							{% if topic.GROWTH %}<span class="vc-disc-growth" title="{{ lang('VC_DISC_GROWTH')|e('html_attr') }}"><i class="icon fa-arrow-up fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('VC_DISC_GROWTH') }}:</span> +{{ topic.GROWTH }}</span>{% endif %}
+						</div>
+					</div>
+				</li>
+			{% else %}
+				<li class="row bg1 vc-disc-empty"><i class="icon fa-inbox fa-fw" aria-hidden="true"></i> {{ lang('VC_DISC_EMPTY') }}</li>
+			{% endfor %}
+			</ol>
+		</div>
+	</section>
+{% else %}
+	<div class="panel vc-disc-none"><div class="inner"><p><i class="icon fa-inbox fa-fw" aria-hidden="true"></i> {{ lang('VC_DISC_EMPTY') }}</p></div></div>
+{% endfor %}
+</div>
+
+<p class="vc-disc-note"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i> {{ lang('VC_DISC_NOTE') }}</p>
+</div>
+
+{% include 'overall_footer.html' %}

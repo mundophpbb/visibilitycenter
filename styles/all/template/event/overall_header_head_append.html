@@ -1,0 +1,12 @@
+{% if VC_RELATED_CSS %}{% INCLUDECSS '@mundophpbb_visibilitycenter/discovery.css' %}{% endif %}
+{% if VC_META_DESCRIPTION %}<meta name="description" content="{{ VC_META_DESCRIPTION|e('html_attr') }}">{% endif %}
+{% if VC_META_CANONICAL %}<link rel="canonical" href="{{ VC_META_URL|e('html_attr') }}">{% endif %}
+{% if VC_META_OG %}
+<meta property="og:type" content="{{ VC_META_TYPE|default('website')|e('html_attr') }}">
+{% if VC_META_SITE %}<meta property="og:site_name" content="{{ VC_META_SITE|e('html_attr') }}">{% endif %}
+<meta property="og:title" content="{{ VC_META_TITLE|e('html_attr') }}">
+<meta property="og:url" content="{{ VC_META_URL|e('html_attr') }}">
+{% if VC_META_SUMMARY %}<meta property="og:description" content="{{ VC_META_SUMMARY|e('html_attr') }}">{% endif %}
+<meta name="twitter:card" content="summary">
+{% endif %}
+{% if VC_SCHEMA_JSON %}<script type="application/ld+json">{{ VC_SCHEMA_JSON|raw }}</script>{% endif %}

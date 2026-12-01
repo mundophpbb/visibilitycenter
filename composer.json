@@ -1,0 +1,41 @@
+{
+    "name": "mundophpbb/visibilitycenter",
+    "type": "phpbb-extension",
+    "description": "Visibility tools for phpBB: metadata, structured data, sitemaps, audits, crawler monitoring, discovery and search reports.",
+    "homepage": "https://mundophpbb.com.br",
+    "version": "3.1.0",
+    "keywords": [
+        "phpbb",
+        "extension",
+        "seo",
+        "visibility",
+        "metadata",
+        "sitemap",
+        "structured-data",
+        "search-console",
+        "mundophpbb"
+    ],
+    "license": "GPL-2.0-only",
+    "authors": [
+        {
+            "name": "Mundo phpBB",
+            "homepage": "https://mundophpbb.com.br"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "composer/installers": "^1.0 || ^2.0"
+    },
+    "extra": {
+        "display-name": "Visibility Center",
+        "soft-require": {
+            "phpbb/phpbb": ">=3.3.0,<4.0.0@dev"
+        },
+        "version-check": {
+            "host": "mundophpbb.com.br",
+            "directory": "/updates",
+            "filename": "visibilitycenter.json",
+            "ssl": true
+        }
+    }
+}

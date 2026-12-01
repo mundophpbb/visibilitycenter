@@ -1,0 +1,14 @@
+{% if loops.vc_related|length %}
+<section class="forabg vc-related" aria-labelledby="vc-related-title">
+	<div class="inner">
+		<ul class="topiclist">
+			<li class="header"><dl><dt><div class="list-inner" id="vc-related-title"><i class="icon fa-random fa-fw" aria-hidden="true"></i> {{ lang('VC_RELATED_TOPICS') }}</div></dt></dl></li>
+		</ul>
+		<ul class="topiclist topics vc-related-list">
+		{% for row in vc_related %}
+			<li class="row {% if loop.index is odd %}bg1{% else %}bg2{% endif %}"><i class="icon fa-file-text-o fa-fw vc-related-icon" aria-hidden="true"></i><a class="topictitle" href="{{ row.URL|e('html_attr') }}">{{ row.TITLE|e }}</a></li>
+		{% endfor %}
+		</ul>
+	</div>
+</section>
+{% endif %}
