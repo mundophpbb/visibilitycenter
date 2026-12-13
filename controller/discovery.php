@@ -108,7 +108,7 @@ class discovery
 		$last = (int) $row['topic_last_post_time'];
 		return [
 			'TITLE' => html_entity_decode($row['topic_title'], ENT_QUOTES, 'UTF-8'),
-			'URL' => append_sid($this->root . 'viewtopic.' . $this->ext, 'f=' . (int) $row['forum_id'] . '&amp;t=' . (int) $row['topic_id']),
+			'URL' => append_sid($this->root . 'viewtopic.' . $this->ext, 't=' . (int) $row['topic_id']),
 			'VIEWS' => (int) $row['topic_views'],
 			'REPLIES' => max(0, (int) $row['topic_posts_approved'] - 1),
 			'LAST' => $this->user->format_date($last),

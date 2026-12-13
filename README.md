@@ -23,7 +23,7 @@ Run the audit from the Technical audit ACP tab. It counts eligible forums and to
 
 ## Bot monitoring
 
-Enable the main switch and bot monitoring in the ACP. Counts represent observed page events, not verified crawler identity or successful HTTP responses. Only phpBB bot accounts and guest-accessible forums are considered. Records contain account ID, timestamp, page type and ID; no IP address or user-agent is stored. Cleanup is opportunistic (on eligible visits or ACP access), with 30-day retention and hourly cleanup checks. Reports show up to 100 bot accounts and 100 recent events. The ACP can clear all records. High traffic boards should monitor database growth.
+Enable the main switch and bot monitoring in the ACP. Counts represent observed page events, not verified crawler identity or successful HTTP responses. Only guest-accessible forums are considered. Since 3.3.0 a visit is recorded for phpBB bot accounts and also for guest sessions whose user agent matches the extension's crawler catalogue (`service/bot_catalog.php`: search engines, AI crawlers, SEO tools, social previews, web archives) or announces itself as a bot/crawler/spider. Records contain the identified crawler name and category, the phpBB bot account ID (0 for catalogue-only crawlers), timestamp, page type and ID; no IP address or full user-agent is stored. Cleanup is opportunistic (on eligible visits or ACP access), with 30-day retention and hourly cleanup checks. Reports show totals per category, up to 200 crawlers and 100 recent events, filterable by category. The tab also lists catalogue crawlers that phpBB's bots table does not detect and can register the selected ones as phpBB bots (same fields as ACP > Spiders/Robots; logged as LOG_BOT_ADDED). The ACP can clear all records. High traffic boards should monitor database growth.
 
 ## Content audit
 Run the content audit in the ACP. Choose up to 500 newest or most viewed public topics and adjust thresholds. Results are advisory; no posts are changed. Duplicate detection is exact normalized plain text within the sample only; posts the text extractor cannot convert are skipped. No new migration is required.
@@ -89,7 +89,7 @@ Select the optional save checkbox and enter the actual export period. Up to 100 
 
 ### Search Console API
 
-Enable the Search Console API in Google Cloud, create a service account, and grant its email read access to the intended Search Console property. Store its JSON key outside the public web root with restrictive permissions and set the `VC_GOOGLE_CREDENTIALS` environment variable to its absolute path for the PHP process. PHP cURL and OpenSSL are required only for this optional feature. In ACP > Search Console, test the connection, select a property and dates, and retrieve a query or page report. Up to 1,000 rows of finalized web search data are returned; totals are not property-wide totals. Remove the environment variable and revoke the key or property access to disconnect. No automatic API synchronization is provided. CSV reports remain available; stored API reports cannot be compared with CSV reports lacking property metadata.
+Enable the Search Console API in Google Cloud, create a service account, and grant its email read access to the intended Search Console property. Store its JSON key outside the public web root with restrictive permissions and define its absolute path in phpBB's `config.php`, e.g. `define('VC_GOOGLE_CREDENTIALS', '/secure/path/service-account.json');`. PHP cURL and OpenSSL are required only for this optional feature. In ACP > Search Console, test the connection, select a property and dates, and retrieve a query or page report. Up to 1,000 rows of finalized web search data are returned; totals are not property-wide totals. Remove the constant and revoke the key or property access to disconnect. No automatic API synchronization is provided. CSV reports remain available; stored API reports cannot be compared with CSV reports lacking property metadata.
 
 ## SEO compatibility diagnostics
 
@@ -98,6 +98,19 @@ Open a public page as a guest and copy its source HTML into the SEO compatibilit
 ### Interface (3.1.0)
 
 The ACP has a header with the effective status, a sidebar grouped by purpose, an overview dashboard with quick links, grouped settings with Yes/No switches, statistic cards, badges and progress bars. Delete buttons stay disabled until the confirmation checkbox is ticked (JavaScript enhancement only; the server still validates the checkbox). The public discovery page and related-topics block use the active style's native colours (`panel`, `forabg`, `row bg1/bg2`, `button`) and responsive columns. No database changes are required.
+
+## Built-in help (3.2.0)
+
+The ACP has a Help tab with the complete guide and the Google Search Console tutorial, and every page has a contextual Help button. The text comes from the BBCode sources in `docs/` (the same text can be posted as forum topics). After editing them, rebuild the language files from the extension folder:
+
+```
+python3 docs/build_help.py language/pt_br/acp_help.php docs/guia_pt_br.txt docs/tutorial_gsc_pt_br.txt
+python3 docs/build_help.py language/en/acp_help.php docs/guide_en.txt docs/tutorial_gsc_en.txt
+```
+
+Section numbers must stay sequential; the script maps each number to a fixed anchor used by the contextual Help buttons.
+
+When the discovery page or related topics are enabled, a "Discovering topics" block is added to the board FAQ (`faq.php`), with questions only for the enabled features.
 
 ## Release verification
 

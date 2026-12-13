@@ -147,7 +147,7 @@ class listener implements EventSubscriberInterface
 		{
 			$this->schema($data, $event['post_list'], $id);
 		}
-		$this->emit($event['page_title'], $text, 'viewtopic.' . $this->ext . '?f=' . $id . '&t=' . (int) $data['topic_id'], $event['start'], 'article');
+		$this->emit($event['page_title'], $text, 'viewtopic.' . $this->ext . '?t=' . (int) $data['topic_id'], $event['start'], 'article');
 	}
 	private function schema($topic, $post_list, $forum_id)
 	{
@@ -191,7 +191,7 @@ class listener implements EventSubscriberInterface
 		{
 			return;
 		}
-		$url = rtrim(generate_board_url(), '/') . '/viewtopic.' . $this->ext . '?f=' . (int) $forum_id . '&t=' . (int) $topic['topic_id'];
+		$url = rtrim(generate_board_url(), '/') . '/viewtopic.' . $this->ext . '?t=' . (int) $topic['topic_id'];
 		$schema = $posts[$first];
 		$schema['@context'] = 'https://schema.org';
 		$schema['@type'] = 'DiscussionForumPosting';

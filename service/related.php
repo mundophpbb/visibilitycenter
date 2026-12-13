@@ -74,7 +74,7 @@ class related
 	{
 		foreach ($rows as $row)
 		{
-			$template->assign_block_vars('vc_related', ['TITLE' => html_entity_decode($row['topic_title'], ENT_QUOTES, 'UTF-8'), 'FORUM_ID' => (int) $row['forum_id'], 'URL' => rtrim(generate_board_url(), '/') . '/viewtopic.' . $GLOBALS['phpEx'] . '?f=' . (int) $row['forum_id'] . '&t=' . (int) $row['topic_id']]);
+			$template->assign_block_vars('vc_related', ['TITLE' => html_entity_decode($row['topic_title'], ENT_QUOTES, 'UTF-8'), 'FORUM_ID' => (int) $row['forum_id'], 'URL' => rtrim(generate_board_url(), '/') . '/viewtopic.' . $GLOBALS['phpEx'] . '?t=' . (int) $row['topic_id']]);
 		}
 	}
 }

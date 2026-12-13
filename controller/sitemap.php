@@ -25,7 +25,7 @@ class sitemap
 
 	private function escape($value)
 	{
-		return htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+		return utf8_htmlspecialchars((string) $value);
 	}
 
 	public function index($part = 'index')
@@ -91,7 +91,7 @@ class sitemap
 			$result = $this->db->sql_query_limit($sql, 1000, ((int) $part - 1) * 1000);
 			while ($row = $this->db->sql_fetchrow($result))
 			{
-				$xml .= '<url><loc>' . $this->escape($base . '/viewtopic.' . $this->ext . '?f=' . (int) $row['forum_id'] . '&t=' . (int) $row['topic_id']) . '</loc>';
+				$xml .= '<url><loc>' . $this->escape($base . '/viewtopic.' . $this->ext . '?t=' . (int) $row['topic_id']) . '</loc>';
 				if ((int) $row['topic_last_post_time'] > 0)
 				{
 					$xml .= '<lastmod>' . gmdate('Y-m-d', (int) $row['topic_last_post_time']) . '</lastmod>';

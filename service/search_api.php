@@ -32,6 +32,55 @@ class search_api
 		return $result;
 	}
 
+	/**
+	 * Language key describing the likely cause of a failed request, for the ACP error message.
+	 */
+	public static function reason(\Exception $e): string
+	{
+		$message = $e->getMessage();
+		if ($e instanceof \InvalidArgumentException)
+		{
+			return $message === 'property' ? 'VC_API_REASON_PROPERTY' : 'VC_API_REASON_PERIOD';
+		}
+		if ($message === 'credentials')
+		{
+			return 'VC_API_REASON_CREDENTIALS';
+		}
+		if ($message === 'curl')
+		{
+			return 'VC_API_REASON_CURL';
+		}
+		if ($message === 'signature')
+		{
+			return 'VC_API_REASON_KEY';
+		}
+		if (preg_match('/^(token )?HTTP (\d+)$/D', $message, $match))
+		{
+			$status = (int) $match[2];
+			if ($status === 0)
+			{
+				return 'VC_API_REASON_NETWORK';
+			}
+			if ($match[1] !== '' || $status === 401)
+			{
+				return 'VC_API_REASON_REJECTED';
+			}
+			if ($status === 403 || $status === 404)
+			{
+				return 'VC_API_REASON_DENIED';
+			}
+			if ($status === 429)
+			{
+				return 'VC_API_REASON_QUOTA';
+			}
+			if ($status >= 500)
+			{
+				return 'VC_API_REASON_GOOGLE';
+			}
+		}
+		return 'VC_API_REASON_RESPONSE';
+	}
+
 	private static function encode(string $value): string
 	{
 		return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
@@ -39,14 +88,22 @@ class search_api
 
 	public function token(): string
 	{
-		$path = getenv('VC_GOOGLE_CREDENTIALS');
+		$path = defined('VC_GOOGLE_CREDENTIALS') ? (string) constant('VC_GOOGLE_CREDENTIALS') : '';
 		if (!$path || !is_file($path) || !is_readable($path) || filesize($path) > 65536 || !function_exists('openssl_sign')) { throw new \RuntimeException('credentials'); }
 		$key = json_decode(file_get_contents($path), true);
 		if (!is_array($key) || ($key['type'] ?? '') !== 'service_account' || !is_string($key['client_email'] ?? null) || !filter_var($key['client_email'], FILTER_VALIDATE_EMAIL) || !is_string($key['private_key'] ?? null) || $key['private_key'] === '') { throw new \RuntimeException('credentials'); }
 		$now = time();
 		$jwt = self::encode('{"alg":"RS256","typ":"JWT"}') . '.' . self::encode(json_encode(['iss' => $key['client_email'], 'scope' => 'https://www.googleapis.com/auth/webmasters.readonly', 'aud' => 'https://oauth2.googleapis.com/token', 'iat' => $now, 'exp' => $now + 3600]));
 		if (!openssl_sign($jwt, $signature, $key['private_key'], OPENSSL_ALGO_SHA256)) { throw new \RuntimeException('signature'); }
-		$response = $this->request('https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'], http_build_query(['grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion' => $jwt . '.' . self::encode($signature)]));
+		try
+		{
+			$response = $this->request('https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'], http_build_query(['grant_type' => 'urn:ietf:params:oauth:grant-type:jwt-bearer', 'assertion' => $jwt . '.' . self::encode($signature)]));
+		}
+		catch (\RuntimeException $e)
+		{
+			// Mark failures of the token exchange so they can be told apart from data requests.
+			throw strpos($e->getMessage(), 'HTTP ') === 0 ? new \RuntimeException('token ' . $e->getMessage()) : $e;
+		}
 		if (empty($response['access_token']) || !is_string($response['access_token']) || preg_match('/[\r\n]/', $response['access_token'])) { throw new \RuntimeException('token'); }
 		return $response['access_token'];
 	}

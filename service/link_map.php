@@ -23,7 +23,7 @@ class link_map
 
 	private function posts()
 	{
-		return ' FROM ' . POSTS_TABLE . ' p JOIN ' . TOPICS_TABLE . ' t ON t.topic_id = p.topic_id AND t.forum_id = p.forum_id WHERE p.post_visibility = ' . (int) ITEM_APPROVED . ' AND ' . $this->eligible('t');
+		return ' FROM ' . POSTS_TABLE . ' p JOIN ' . TOPICS_TABLE . ' t ON t.topic_id = p.topic_id AND t.forum_id = p.forum_id WHERE ' . $this->eligible('t') . ' AND p.post_visibility = ' . (int) ITEM_APPROVED;
 	}
 
 	private function rows($sql, $limit = 0)
@@ -110,7 +110,7 @@ class link_map
 		$template->assign_vars(['VC_MAP_RUN' => true, 'VC_MAP_ID' => (int) $run['run_id'], 'VC_MAP_CURSOR' => (int) $run['cursor_id'], 'VC_MAP_SCANNED' => (int) $run['scanned'], 'VC_MAP_EXPECTED' => (int) $run['expected'], 'VC_MAP_DONE' => (bool) $run['finished'], 'VC_MAP_LIMITED' => (bool) $run['limited'], 'VC_MAP_PROGRESS' => $run['finished'] ? 100 : min(99, (int) floor(100 * $run['scanned'] / max(1, $run['expected'])))]);
 		if (!$run['finished']) { return; }
 		$id = (int) $run['run_id'];
-		$edge_scope = ' FROM ' . $this->edges . ' e JOIN ' . POSTS_TABLE . ' p ON p.post_id = e.source_post AND p.topic_id = e.source_topic JOIN ' . TOPICS_TABLE . ' s ON s.topic_id = e.source_topic AND s.forum_id = p.forum_id JOIN ' . TOPICS_TABLE . ' d ON d.topic_id = e.target_topic WHERE e.run_id = ' . (int) $id . ' AND p.post_visibility = ' . (int) ITEM_APPROVED . ' AND ' . $this->eligible('s') . ' AND ' . $this->eligible('d');
+		$edge_scope = ' FROM ' . $this->edges . ' e JOIN ' . POSTS_TABLE . ' p ON p.post_id = e.source_post AND p.topic_id = e.source_topic JOIN ' . TOPICS_TABLE . ' s ON s.topic_id = e.source_topic AND s.forum_id = p.forum_id JOIN ' . TOPICS_TABLE . ' d ON d.topic_id = e.target_topic WHERE ' . $this->eligible('s') . ' AND ' . $this->eligible('d') . ' AND e.run_id = ' . (int) $id . ' AND p.post_visibility = ' . (int) ITEM_APPROVED;
 		$incoming = '(SELECT COUNT(DISTINCT e.source_topic)' . $edge_scope . ' AND e.target_topic = t.topic_id)';
 		$outgoing = '(SELECT COUNT(DISTINCT e.target_topic)' . $edge_scope . ' AND e.source_topic = t.topic_id)';
 		$sql = 'SELECT t.topic_id, t.topic_title, ' . $incoming . ' AS incoming, ' . $outgoing . ' AS outgoing FROM ' . TOPICS_TABLE . ' t WHERE ' . $this->eligible('t') . ' AND t.topic_id > ' . (int) $after;

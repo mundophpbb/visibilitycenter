@@ -1,0 +1,437 @@
+[b][size=150]Visibility Center 3.3.0 guide[/size][/b]
+
+This guide explains every area of Visibility Center in the ACP: what each option does, how to read the results and what to do when something does not work. Google Search Console setup has its own tutorial, also available in the extension's Help tab.
+
+[b][size=130]1. What Visibility Center is[/size][/b]
+
+Visibility Center brings together, in a single extension, tools that improve how the board's public content is presented to search engines and to visitors:
+
+[list]
+[*]Metadata: meta description, Open Graph, canonical URL and JSON-LD structured data.
+[*]An XML sitemap with public forums and topics.
+[*]A public discovery page and a related topics block.
+[*]Technical, content and internal link audits, all read-only.
+[*]Crawler monitoring, view trends and Google Search Console report analysis.
+[/list]
+
+One rule applies to every feature: Visibility Center only treats as "public" what an unregistered visitor can read. Forums the Guests group cannot read, password-protected forums (or forums inside one), unapproved topics and moved topics never reach metadata, the sitemap, discovery or audits.
+
+No feature changes posts, topics or permissions. Audits only read data and suggest things to review.
+
+[b][size=130]2. Installing and updating[/size][/b]
+
+[b]Requirements[/b]
+
+[list]
+[*]phpBB 3.3.x.
+[*]PHP 7.4 or later.
+[*]The PHP DOM extension, only for the SEO compatibility tab.
+[*]The PHP cURL and OpenSSL extensions, only for the Google Search Console API.
+[/list]
+
+[b]Installing[/b]
+
+[list=1]
+[*]Upload the folder to ext/mundophpbb/visibilitycenter.
+[*]In the ACP, open Customise > Manage extensions.
+[*]Enable Visibility Center.
+[*]Open Extensions > Visibility Center.
+[/list]
+
+After installation every public feature is off. Only automatic maintenance is on. Nothing changes on the board until you turn on the master switch and the options you want.
+
+[b]Updating[/b]
+
+[list=1]
+[*]Disable the extension in Manage extensions (do not use Delete data).
+[*]Replace the files in ext/mundophpbb/visibilitycenter.
+[*]Enable the extension again.
+[/list]
+
+Settings, saved reports and history are kept. Version 3.3.0 adds two columns to the bot visits table, so disable and enable the extension when upgrading to run the migration.
+
+If you used the Search Console API in version 3.0.0, the credentials path has been set in config.php since 3.1.0. See the Google Search Console tutorial.
+
+[b]Permission[/b]
+
+Access to Visibility Center requires the administrator permission to change board settings (a_board).
+
+[b][size=130]3. Overview[/size][/b]
+
+The Overview is the extension's first page and shows the real state of each feature.
+
+[list]
+[*]Eligible forums: forums a guest can read.
+[*]Public topics: approved, non-moved topics in those forums.
+[*]Active features: how many features are actually working.
+[/list]
+
+In the Effective status list each feature appears as:
+
+[list]
+[*]On: the option is on and so is the master switch.
+[*]Paused: the option is on, but the master switch is off or the board is disabled.
+[*]Off: the option is off.
+[/list]
+
+Quick links holds the sitemap and discovery page addresses, with buttons to copy and open them. The Open button only appears when the feature is active.
+
+An active feature does not guarantee indexing: it only provides information to search engines.
+
+[b][size=130]4. Visibility settings[/size][/b]
+
+Options are grouped in five boxes. After changing them, click Submit.
+
+[b]General[/b]
+
+[list]
+[*]Enable extension features: the master switch. When off, no public feature works, even if other options are ticked. ACP tools remain available.
+[/list]
+
+[b]Metadata and structured data[/b]
+
+[list]
+[*]Meta descriptions: a summary of up to 160 characters for forums and topics.
+[*]Open Graph metadata: title, summary, address and site name for previews on social networks and messengers.
+[*]Discussion forum structured data (experimental): a DiscussionForumPosting JSON-LD block.
+[*]Canonical URLs (experimental): declares the main address of each page.
+[/list]
+
+[b]Sitemap[/b]
+
+[list]
+[*]Sitemap XML: generates the sitemap index.
+[*]Extension sitemap integrations: includes addresses declared by other extensions. Only enable it if you know which extensions provide them.
+[/list]
+
+[b]Related topics and crawlers[/b]
+
+[list]
+[*]Related topics and Maximum related topics (1 to 10).
+[*]Bot monitoring.
+[/list]
+
+[b]Discovery center[/b]
+
+[list]
+[*]Enable discovery center, the sections shown and Topics per section (1 to 20).
+[/list]
+
+[b]Avoid overlap with other extensions[/b]
+
+If another SEO extension already outputs meta descriptions, Open Graph, canonical URLs, JSON-LD or a sitemap, turn off the matching feature in one of them. Two canonical tags or two JSON-LD blocks of the same type can confuse search engines. The SEO compatibility tab helps detect such duplicates.
+
+[b][size=130]5. Metadata and structured data[/size][/b]
+
+[b]Who receives metadata[/b]
+
+Metadata is generated for unregistered visitors and for bots recognised by phpBB (accounts in the Bots group). Signed-in users do not receive it. To check the result, open the board in a private window and view the page source.
+
+It is only output on regular forums (not categories or links) and on approved topics in public forums.
+
+[b]Where the description comes from[/b]
+
+[list]
+[*]For forums, the forum description.
+[*]For topics, the text of the first post.
+[/list]
+
+The text is converted to plain text when the post contains only text and basic formatting: bold, italic, underline, strike, colour, size, links, e-mail, lists, smilies and emoji. Posts with quotes, code, images, attachments or custom BBCodes (such as spoiler or hide) are not converted, so that hidden content is never exposed. In those cases the topic title is used as the description.
+
+[b]Open Graph[/b]
+
+Topics use og:type=article and forums use website. og:site_name and a Twitter/X summary card are also included. The extension does not set a preview image.
+
+[b]Structured data[/b]
+
+The JSON-LD block is generated only on a topic's first page. It includes the title, author, date, first post text, the replies on that page that can be converted, and reply and view counters. If the first post cannot be converted, no block is generated.
+
+You can validate the output with Google's [url=https://search.google.com/test/rich-results]Rich Results Test[/url].
+
+[b]Canonical URL[/b]
+
+phpBB 3.3 already outputs the canonical tag of forums and topics (viewforum.php?f=… and viewtopic.php?t=…). When it is present, the extension adds none, avoiding two canonicals on the same page; the option only acts on pages without one. og:url, JSON-LD, the sitemap and the discovery and related-topic links use the same form (viewtopic.php?t=…), so search engines see a single address per topic. Keep this option off if you use extensions that rewrite URLs or already output canonical tags.
+
+[b][size=130]6. XML sitemap[/size][/b]
+
+With the master switch and Sitemap XML on, the index is available at an address like:
+
+[code]https://example.com/forum/app.php/visibility/sitemap/index.xml[/code]
+
+The index points to:
+
+[list]
+[*]forums.xml: every public forum.
+[*]1.xml, 2.xml…: public topics, up to 1,000 per file, with the last post date.
+[*]extensions.xml: addresses from other extensions, only when integrations are on.
+[/list]
+
+The XML is generated on demand, always with guest permissions, even when you are signed in. There is no cache: permission changes show up immediately.
+
+Each topic's modification date is its last post, not later edits.
+
+When the feature is off or the board is disabled, the address returns a 404 error. If guest permissions cannot be loaded, it returns a 503 error.
+
+To submit the sitemap to Google, follow the Google Search Console tutorial. You can also declare it in robots.txt:
+
+[code]Sitemap: https://example.com/forum/app.php/visibility/sitemap/index.xml[/code]
+
+[b][size=130]7. Discovery center[/size][/b]
+
+The discovery center is a public page with topic rankings. When enabled, a Discover topics link appears in the board's navigation bar.
+
+Available sections:
+
+[list]
+[*]Recently active: topics with posts in the last 7 days.
+[*]Most viewed: highest view counts.
+[*]Most discussed: most replies.
+[*]Rediscover older topics: no activity for over 180 days and at least 100 views.
+[*]Popular topics without replies: no replies and at least 100 views.
+[*]Newest topics: the most recent ones.
+[*]Trending (7 and 30 days): view growth, when trends are on and marked as public.
+[/list]
+
+Each section shows 1 to 20 topics, according to Topics per section. Visitors can filter by forum.
+
+The page respects the viewer's permissions within the set of public forums: a signed-in member never sees topics from private forums there, even with access to them. Rankings use phpBB's own counters, not search engine data.
+
+[b][size=130]8. Related topics[/size][/b]
+
+With this option on, a Related topics block appears below the posts of public topics, for every reader.
+
+Suggestions compare the words of the title (4 letters or more) with the titles of up to 500 recently active public topics. Matching is by words, not meaning: very short or generic titles produce few suggestions. When nothing matches, the block is not shown.
+
+Descriptive titles improve both suggestions and search presence.
+
+[b][size=130]9. Technical audit[/size][/b]
+
+Checks up to 500 of the newest public topics and reports:
+
+[list]
+[*]Titles shorter than 15 characters.
+[*]Duplicate titles within the sample.
+[*]Topics whose description falls back to the title because the first post has formatting that cannot be converted.
+[*]First posts without text.
+[/list]
+
+The result also lists the current metadata and sitemap settings. Click Run audit to refresh; nothing is stored.
+
+Findings are heuristics: a short title or a title-based description is not an error, just something to review.
+
+[b][size=130]10. Content audit[/size][/b]
+
+Gives editorial suggestions for up to 500 public topics, chosen among the most viewed or the newest. Filters let you set:
+
+[list]
+[*]Minimum views for a topic to count as popular.
+[*]Days without activity for a topic to count as inactive.
+[*]Minimum plain text characters.
+[/list]
+
+Possible findings:
+
+[list]
+[*]Popular without replies: a good candidate for a staff reply.
+[*]Popular but inactive: may deserve an update.
+[*]Short plain text: the first post has little content.
+[*]Matching first post text: identical posts within the sample, such as copies or templates.
+[/list]
+
+Posts with quotes, code, images or custom BBCodes are left out of the length and identical-text checks. Views are cumulative, not unique visitors.
+
+[b][size=130]11. Batch audit[/size][/b]
+
+Scans every public topic in batches of 100, without the 500-topic limit of the other audits.
+
+[list=1]
+[*]Click Start audit.
+[*]Click Process next batch as many times as needed.
+[*]Follow the progress bar until Completed appears.
+[/list]
+
+Progress is saved: leaving the page only pauses the scan, which can be resumed later. The 20 most recent runs are shown, with totals only. Fixed criteria: 100 views, 180 days and 100 characters. Duplicate title or text detection is not part of this audit.
+
+The expected total is estimated at the start; if topics are created or permissions change during the run, the percentage may shift. To delete a run, tick Confirm deletion and click Delete.
+
+[b][size=130]12. SEO compatibility[/size][/b]
+
+Helps find conflicts between Visibility Center, the style and other extensions, using a page's HTML.
+
+[list=1]
+[*]Open a public board page in a private window.
+[*]View the source (Ctrl+U in most browsers) and copy all of it.
+[*]Paste it into Page source.
+[*]Optionally paste the site's robots.txt.
+[*]Click Run audit.
+[/list]
+
+It reports: missing or repeated meta descriptions, several canonical tags or different values, empty canonical, noindex and nofollow directives, links with a session ID (sid), invalid or repeated JSON-LD blocks, Disallow: / rules and sitemap declarations in robots.txt.
+
+Copy the page source, not the page text or the HTML from the browser inspector, which scripts have already modified. Nothing is stored and no request is made. Results are hints: the extension does not check HTTP headers or crawler-specific rules.
+
+[b][size=130]13. Internal linking suggestions[/size][/b]
+
+Enter a public topic ID (the number after t= in the address) and click Run audit. The extension lists up to 10 topics with similar titles, which can be cited in the topic to strengthen internal links.
+
+The criterion is the same as the related topics block. If the topic is not public, the message Public topic not found appears.
+
+[b][size=130]14. Broken internal links[/size][/b]
+
+Searches approved public posts for links to topics, posts, forums or attachments of the board itself that no longer exist, and for links to moved topics.
+
+[list=1]
+[*]Choose a target type or All types.
+[*]Click Start scan.
+[*]Use Process next batch to move forward 100 posts at a time.
+[/list]
+
+Results show only the current batch and are not stored. The Source post column links to the post containing the link.
+
+Only native board addresses are recognised. No HTTP requests are made: the extension does not test external sites, whether attachment files physically exist or whether the target is public. Each batch shows up to 200 findings and considers up to 100 addresses per post.
+
+[b][size=130]15. Topic reference map[/size][/b]
+
+Shows how many different topics cite each topic (incoming references) and how many each topic cites (outgoing references).
+
+[list=1]
+[*]Click Start audit.
+[*]Click Process next batch until the scan is complete.
+[*]Use the No detected incoming references filter to see topics no other topic cites.
+[*]Click Related suggestions on a topic's row to see topics with similar titles that could cite it.
+[/list]
+
+The map is stored in the database. To rebuild it after many changes, delete it with confirmation and start again.
+
+A topic without references is a candidate, not a confirmed orphan: navigation links, rewritten addresses and edits made after the scan are not considered. Permissions are checked again when results are displayed.
+
+[b][size=130]16. Bot monitoring[/size][/b]
+
+Records crawler visits to public forums and topics. The tab shows totals per category, visits per crawler over the last 30 days and the 100 most recent events. Click a category to filter the tables.
+
+Crawlers are recognised in two ways:
+
+[list]
+[*]phpBB bots (General > Spiders/Robots): recognised by the user agent and IP registered there.
+[*]The extension catalogue: more than 100 user agent signatures, recognised even when phpBB treats the visitor as a guest. It covers search engines (Google, Bing, Yandex, Baidu, DuckDuckGo, Apple, Petal, Seznam, Naver…), AI crawlers (GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-CloudVertexBot, Meta, Bytespider, Amazonbot, Common Crawl…), SEO tools (Ahrefs, Semrush, Majestic, Moz…), social networks and link previews (Facebook, X, LinkedIn, WhatsApp, Telegram, Discord…) and web archives.
+[/list]
+
+Visitors whose user agent calls itself a bot, crawler or spider but is not in the catalogue appear under Other crawlers with the name they announce. Crawlers marked with an asterisk were recognised by the catalogue only: phpBB treats them as guests.
+
+[b]Crawlers phpBB does not recognise[/b]
+
+This box lists catalogue crawlers that match no user agent registered in phpBB. Tick the ones you want and click Register selected in phpBB. They are created as on the General > Spiders/Robots page (Bots group, active, no IP), so phpBB serves them links without session IDs and lists them in Who is online. Search engines and AI are pre-selected. To remove or deactivate a registered bot, use phpBB's Spiders/Robots page.
+
+Identity is not independently verified: anyone can use a search engine's or AI crawler's user agent.
+
+Only the identified crawler name and category, the phpBB bot account (when there is one), date, page type and page ID are stored; IP addresses and full user agents are not. Records last 30 days. On boards with heavy bot traffic, keep an eye on table growth.
+
+To delete everything, tick the confirmation in the Delete data area and click Clear records.
+
+[b][size=130]17. View trends[/size][/b]
+
+Stores a daily sample of each public topic's view counter and shows which grew the most over 7 and 30 days.
+
+[list=1]
+[*]Set Collect daily view snapshots to Yes.
+[*]Optionally set Show trends in discovery to Yes.
+[*]Adjust Retention (31 to 365 days; default 60).
+[*]Click Submit.
+[/list]
+
+Collection is done by phpBB cron, in batches of up to 500 topics, at most once per minute, restarting with each new UTC day. Rankings compare yesterday's sample with the one 7 or 30 days earlier, so they only appear after 8 and 31 days of collection.
+
+Topics missing one of the samples or with no growth are not shown. On large boards with little traffic, cron may not finish the day; in that case set up the system cron in phpBB. Incomplete days are not filled in later.
+
+[b][size=130]18. Maintenance[/size][/b]
+
+Maintenance removes bot records older than 30 days.
+
+[list]
+[*]Automatic maintenance: a phpBB cron task run at most once per hour. On by default. It works even when bot monitoring is off.
+[*]Clean expired records now: runs the cleanup immediately without deleting recent records.
+[/list]
+
+With automatic maintenance off, cleanup still happens during bot visits and when opening the bots tab in the ACP, at most once per hour.
+
+The page shows the last cron run and the last cleanup. If the cron date never changes, check that phpBB cron is working.
+
+[b][size=130]19. Integration with other extensions[/size][/b]
+
+Other extensions can add public addresses to the sitemap, such as portal or gallery pages. This section is for developers.
+
+The provider extension listens to the mundophpbb.visibilitycenter.collect_public_urls event and appends items to the entries array:
+
+[code]public function collect_public_urls($event)
+{
+    $entries = $event['entries'];
+    foreach ($this->get_guest_accessible_urls() as $url)
+    {
+        $entries[] = ['url' => $url, 'guest_public' => true];
+    }
+    $event['entries'] = $entries;
+}[/code]
+
+get_guest_accessible_urls() is only an example: each provider calculates its own addresses using guest permissions, never the current user's.
+
+Rules enforced by Visibility Center:
+
+[list]
+[*]Only items with guest_public set to true are accepted.
+[*]The address must be absolute and start with the board address.
+[*]Addresses with a fragment (#), user and password, relative paths or parameters such as sid, token, key and password are discarded.
+[*]Up to 1,000 items are considered; duplicates are removed.
+[/list]
+
+The extension trusts the provider's declaration: it does not test actual access or the HTTP status. After installing a trusted provider, enable Extension sitemap integrations. Without providers, extensions.xml is empty, which is expected.
+
+[b][size=130]20. Stored data and privacy[/size][/b]
+
+Visibility Center stores only:
+
+[list]
+[*]Bot visits: account, date, page type and ID, for 30 days.
+[*]Batch audits: totals only, no topic list.
+[*]Reference map: pairs of topic IDs.
+[*]Daily view samples: topic ID, day and counter, for the chosen retention.
+[*]Search Console reports saved to history.
+[/list]
+
+No personal user data is collected and no external request is made, except the Google API request started manually by the administrator.
+
+To remove everything, disable the extension and use Delete data in Manage extensions. The extension's tables and settings are removed; the config.php constant, if present, must be removed by hand.
+
+[b][size=130]21. Troubleshooting[/size][/b]
+
+[b]Metadata does not appear in the page source[/b]
+
+[list]
+[*]Make sure you are signed out (private window) and the master switch is on.
+[*]Check that the Guests group can see and read the forum and every forum above it.
+[*]Password-protected forums and a disabled board receive no metadata.
+[*]Purge the phpBB cache after replacing style files.
+[/list]
+
+[b]The description equals the title[/b]
+
+The first post contains formatting that cannot be converted safely. See the metadata section.
+
+[b]The Discover topics link does not appear[/b]
+
+The discovery center and the master switch must both be on. Styles very different from prosilver may lack the navigation bar insertion point; the page address still works and can be added to the menu by hand.
+
+[b]The Overview shows "—" for eligible forums[/b]
+
+The Anonymous user's permissions could not be loaded. Check that the Anonymous account exists and belongs to the Guests group.
+
+[b]Trends stay empty[/b]
+
+Samples from both compared days are needed. Wait at least 8 days of collection for the 7-day ranking and 31 days for the 30-day one. Also check that Last collection keeps moving.
+
+[b]SEO compatibility shows an error[/b]
+
+The pasted code may exceed 2 MiB or be empty, or PHP may lack the DOM extension.
+
+[b]The category name appears as an upper-case key[/b]
+
+This happens when files were replaced without disabling and re-enabling the extension. Open the Visibility Center page once: the extension fixes the names automatically. If it persists, disable and re-enable the extension.

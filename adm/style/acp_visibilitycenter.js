@@ -29,6 +29,25 @@
 			sync();
 		});
 
+		// "Select all" checkbox for a group of checkboxes sharing a name.
+		Array.prototype.forEach.call(root.querySelectorAll('[data-vc-all]'), function (master) {
+			var name = master.getAttribute('data-vc-all');
+			var boxes = Array.prototype.filter.call(root.querySelectorAll('input[type="checkbox"]'), function (box) {
+				return box.name === name;
+			});
+			var sync = function () {
+				var checked = boxes.filter(function (box) { return box.checked; }).length;
+				master.checked = checked === boxes.length && checked > 0;
+				master.indeterminate = checked > 0 && checked < boxes.length;
+			};
+			master.addEventListener('change', function () {
+				boxes.forEach(function (box) { box.checked = master.checked; });
+				sync();
+			});
+			boxes.forEach(function (box) { box.addEventListener('change', sync); });
+			sync();
+		});
+
 		// Copy-to-clipboard for read-only URL fields.
 		Array.prototype.forEach.call(root.querySelectorAll('[data-vc-copy]'), function (button) {
 			button.addEventListener('click', function () {

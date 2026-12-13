@@ -69,3 +69,11 @@ services:
             - [set_name, [mundophpbb.visibilitycenter.cron.task.trends]]
         tags:
             - { name: cron.task }
+    mundophpbb.visibilitycenter.help_listener:
+        class: mundophpbb\visibilitycenter\event\help_listener
+        arguments:
+            - '@phpbb.help.manager'
+            - '@language'
+            - '@config'
+        tags:
+            - { name: event.listener }

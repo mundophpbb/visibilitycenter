@@ -1,0 +1,437 @@
+[b][size=150]Guia do Visibility Center 3.3.0[/size][/b]
+
+Este guia explica cada área do Visibility Center no ACP: o que cada opção faz, como interpretar os resultados e o que fazer quando algo não funciona. A configuração do Google Search Console tem um tutorial próprio, também disponível na aba Ajuda da extensão.
+
+[b][size=130]1. O que é o Visibility Center[/size][/b]
+
+O Visibility Center reúne, em uma única extensão, ferramentas para melhorar a forma como o conteúdo público do fórum é apresentado aos mecanismos de busca e aos próprios visitantes:
+
+[list]
+[*]Metadados: meta description, Open Graph, URL canônica e dados estruturados JSON-LD.
+[*]Sitemap XML com fóruns e tópicos públicos.
+[*]Uma página pública de descoberta e um bloco de tópicos relacionados.
+[*]Auditorias técnicas, de conteúdo e de links internos, todas somente de leitura.
+[*]Monitoramento de robôs, tendências de visualizações e análise de relatórios do Google Search Console.
+[/list]
+
+Um princípio vale para todos os recursos: o Visibility Center considera "público" apenas o que um visitante não registrado consegue ler. Fóruns sem permissão de leitura para o grupo Visitantes, fóruns protegidos por senha (ou dentro de um fórum protegido), tópicos não aprovados e tópicos movidos nunca entram em metadados, sitemap, descoberta ou auditorias.
+
+Nenhum recurso altera mensagens, tópicos ou permissões. As auditorias apenas leem dados e sugerem pontos de revisão.
+
+[b][size=130]2. Instalação e atualização[/size][/b]
+
+[b]Requisitos[/b]
+
+[list]
+[*]phpBB 3.3.x.
+[*]PHP 7.4 ou superior.
+[*]Extensão PHP DOM, apenas para a aba Compatibilidade SEO.
+[*]Extensões PHP cURL e OpenSSL, apenas para a API do Google Search Console.
+[/list]
+
+[b]Instalação[/b]
+
+[list=1]
+[*]Envie a pasta para ext/mundophpbb/visibilitycenter.
+[*]No ACP, abra Personalizar > Gerenciar extensões.
+[*]Ative o Visibility Center.
+[*]Abra Extensões > Visibility Center.
+[/list]
+
+Após a instalação, todos os recursos públicos estão desligados. Apenas a manutenção automática vem ativada. Nada muda no fórum até você ligar o interruptor geral e as opções desejadas.
+
+[b]Atualização[/b]
+
+[list=1]
+[*]Desative a extensão em Gerenciar extensões (não use Excluir dados).
+[*]Substitua os arquivos da pasta ext/mundophpbb/visibilitycenter.
+[*]Ative a extensão novamente.
+[/list]
+
+Configurações, relatórios salvos e históricos são preservados. A versão 3.3.0 adiciona duas colunas à tabela de visitas de robôs; por isso, desative e ative a extensão ao atualizar para que a migração seja executada.
+
+Se você usava a API do Search Console na versão 3.0.0, o caminho das credenciais passou a ser definido no config.php a partir da 3.1.0. Veja o tutorial do Google Search Console.
+
+[b]Permissão[/b]
+
+O acesso ao Visibility Center exige a permissão de administrador que permite alterar as configurações do fórum (a_board).
+
+[b][size=130]3. Visão geral[/size][/b]
+
+A Visão geral é a primeira página da extensão e mostra o estado real dos recursos.
+
+[list]
+[*]Fóruns elegíveis: fóruns que um visitante consegue ler.
+[*]Tópicos públicos: tópicos aprovados e não movidos nesses fóruns.
+[*]Recursos ativos: quantos recursos estão efetivamente funcionando.
+[/list]
+
+Na lista Situação efetiva, cada recurso aparece como:
+
+[list]
+[*]Ativo: a opção está ligada e o interruptor geral também.
+[*]Pausado: a opção está ligada, mas o interruptor geral está desligado ou o fórum está desativado.
+[*]Inativo: a opção está desligada.
+[/list]
+
+Em Links rápidos ficam os endereços do sitemap e da página de descoberta, com botões para copiar e abrir. O botão Abrir só aparece quando o recurso está ativo.
+
+Um recurso ativo não garante indexação: ele apenas fornece as informações aos buscadores.
+
+[b][size=130]4. Configurações de visibilidade[/size][/b]
+
+As opções estão agrupadas em cinco quadros. Depois de alterar, clique em Enviar.
+
+[b]Geral[/b]
+
+[list]
+[*]Ativar recursos da extensão: interruptor geral. Desligado, nenhum recurso público funciona, mesmo que as demais opções estejam marcadas. As ferramentas do ACP continuam disponíveis.
+[/list]
+
+[b]Metadados e dados estruturados[/b]
+
+[list]
+[*]Meta descrições: resumo de até 160 caracteres para fóruns e tópicos.
+[*]Metadados Open Graph: título, resumo, endereço e nome do site para pré-visualizações em redes sociais e mensageiros.
+[*]Dados estruturados de discussão (experimental): bloco JSON-LD do tipo DiscussionForumPosting.
+[*]URLs canônicas (experimental): indica o endereço principal de cada página.
+[/list]
+
+[b]Sitemap[/b]
+
+[list]
+[*]Sitemap XML: gera o índice de sitemaps.
+[*]Integrações de extensões no sitemap: inclui endereços declarados por outras extensões. Ative apenas se souber quais extensões fornecem esses endereços.
+[/list]
+
+[b]Tópicos relacionados e robôs[/b]
+
+[list]
+[*]Tópicos relacionados e Máximo de tópicos relacionados (1 a 10).
+[*]Monitoramento de robôs.
+[/list]
+
+[b]Central de descoberta[/b]
+
+[list]
+[*]Ativar central de descoberta, as seções exibidas e Tópicos por seção (1 a 20).
+[/list]
+
+[b]Evite duplicidade com outras extensões[/b]
+
+Se outra extensão de SEO já gera meta description, Open Graph, URL canônica, JSON-LD ou sitemap, desative o recurso equivalente em uma das duas. Duas tags canônicas ou dois blocos JSON-LD do mesmo tipo podem confundir os buscadores. A aba Compatibilidade SEO ajuda a detectar essas repetições.
+
+[b][size=130]5. Metadados e dados estruturados[/size][/b]
+
+[b]Quem recebe os metadados[/b]
+
+Os metadados são gerados para visitantes não registrados e para robôs reconhecidos pelo phpBB (contas do grupo Robôs). Usuários conectados não os recebem. Para conferir o resultado, abra o fórum em uma janela anônima e exiba o código-fonte da página.
+
+São emitidos apenas em fóruns comuns (não em categorias nem links) e em tópicos aprovados de fóruns públicos.
+
+[b]De onde vem a descrição[/b]
+
+[list]
+[*]Em fóruns, da descrição do fórum.
+[*]Em tópicos, do texto da primeira mensagem.
+[/list]
+
+O texto é convertido em texto simples quando a mensagem contém apenas texto e formatação básica: negrito, itálico, sublinhado, tachado, cor, tamanho, links, e-mail, listas, smilies e emojis. Mensagens com citações, código, imagens, anexos ou BBCodes personalizados (como spoiler ou hide) não são convertidas, para evitar expor conteúdo oculto. Nesses casos, o título do tópico é usado como descrição.
+
+[b]Open Graph[/b]
+
+Tópicos usam og:type=article e fóruns, website. Também são incluídos og:site_name e um cartão de resumo para o Twitter/X. A extensão não define imagem de pré-visualização.
+
+[b]Dados estruturados[/b]
+
+O bloco JSON-LD é gerado somente na primeira página do tópico. Ele inclui o título, o autor, a data, o texto da primeira mensagem, as respostas visíveis nessa página que puderem ser convertidas e os contadores de respostas e visualizações. Se a primeira mensagem não puder ser convertida, o bloco não é gerado.
+
+Você pode validar o resultado com o [url=https://search.google.com/test/rich-results]Teste de pesquisa aprimorada[/url] do Google.
+
+[b]URL canônica[/b]
+
+O phpBB 3.3 já gera a tag canônica de fóruns e tópicos (viewforum.php?f=… e viewtopic.php?t=…). Quando ela existe, a extensão não gera outra, evitando duas canônicas na mesma página; a opção só atua em páginas sem canônica. O og:url, o JSON-LD, o sitemap e os links da descoberta e dos tópicos relacionados usam o mesmo formato (viewtopic.php?t=…), para que os buscadores vejam um único endereço por tópico. Mantenha esta opção desligada se usar extensões que reescrevem URLs ou que já geram tags canônicas.
+
+[b][size=130]6. Sitemap XML[/size][/b]
+
+Com o interruptor geral e a opção Sitemap XML ligados, o índice fica disponível em um endereço como:
+
+[code]https://example.com/forum/app.php/visibility/sitemap/index.xml[/code]
+
+O índice aponta para:
+
+[list]
+[*]forums.xml: todos os fóruns públicos.
+[*]1.xml, 2.xml…: tópicos públicos, até 1.000 por arquivo, com a data da última mensagem.
+[*]extensions.xml: endereços de outras extensões, apenas quando as integrações estão ativas.
+[/list]
+
+O XML é gerado na hora, sempre com as permissões de visitante, mesmo que você esteja conectado. Não há cache: alterações de permissão aparecem imediatamente.
+
+A data de modificação de cada tópico corresponde à última mensagem, e não a edições posteriores.
+
+Quando o recurso está desligado ou o fórum está desativado, o endereço responde com erro 404. Se as permissões de visitante não puderem ser carregadas, responde com erro 503.
+
+Para enviar o sitemap ao Google, siga o tutorial do Google Search Console. Você também pode declará-lo no robots.txt:
+
+[code]Sitemap: https://example.com/forum/app.php/visibility/sitemap/index.xml[/code]
+
+[b][size=130]7. Central de descoberta[/size][/b]
+
+A central de descoberta é uma página pública que reúne rankings de tópicos. Quando ativa, um link Descobrir tópicos aparece na barra de navegação do fórum.
+
+Seções disponíveis:
+
+[list]
+[*]Ativos recentemente: tópicos com mensagens nos últimos 7 dias.
+[*]Mais visualizados: maior número de visualizações.
+[*]Mais discutidos: maior número de respostas.
+[*]Redescobrir tópicos antigos: sem atividade há mais de 180 dias e com pelo menos 100 visualizações.
+[*]Populares sem respostas: nenhuma resposta e pelo menos 100 visualizações.
+[*]Tópicos recentes: os mais novos.
+[*]Em alta (7 e 30 dias): crescimento de visualizações, quando as tendências estão ativas e marcadas como públicas.
+[/list]
+
+Cada seção mostra de 1 a 20 tópicos, conforme a opção Tópicos por seção. O visitante pode filtrar por fórum.
+
+A página respeita as permissões de quem a visualiza, dentro do conjunto de fóruns públicos: um membro conectado não vê ali tópicos de fóruns privados, mesmo que tenha acesso a eles. Os rankings usam os contadores do próprio phpBB, não dados de buscadores.
+
+[b][size=130]8. Tópicos relacionados[/size][/b]
+
+Com a opção ativa, um bloco Tópicos relacionados aparece abaixo das mensagens de tópicos públicos, para todos os leitores.
+
+As sugestões comparam as palavras do título (com 4 letras ou mais) com os títulos de até 500 tópicos públicos com atividade recente. A comparação é por palavras, não por significado: títulos muito curtos ou genéricos produzem poucas sugestões. Quando não há nenhuma correspondência, o bloco não aparece.
+
+Títulos descritivos melhoram tanto as sugestões quanto a presença nos buscadores.
+
+[b][size=130]9. Auditoria técnica[/size][/b]
+
+Verifica até 500 dos tópicos públicos mais recentes e aponta:
+
+[list]
+[*]Títulos com menos de 15 caracteres.
+[*]Títulos duplicados dentro da amostra.
+[*]Tópicos em que a descrição usa o título, porque a primeira mensagem tem formatação que não pode ser convertida.
+[*]Primeira mensagem sem texto.
+[/list]
+
+O resultado também lista as configurações atuais de metadados e sitemap. Clique em Executar auditoria para atualizar; nada é gravado.
+
+Os achados são heurísticas: um título curto ou uma descrição baseada no título não são erros, apenas pontos a revisar.
+
+[b][size=130]10. Auditoria de conteúdo[/size][/b]
+
+Oferece sugestões editoriais para até 500 tópicos públicos, escolhidos entre os mais visualizados ou os mais recentes. Os filtros permitem ajustar:
+
+[list]
+[*]Mínimo de visualizações para considerar um tópico popular.
+[*]Dias sem atividade para considerar um tópico parado.
+[*]Mínimo de caracteres em texto simples.
+[/list]
+
+Achados possíveis:
+
+[list]
+[*]Popular sem respostas: um bom candidato a receber uma resposta da equipe.
+[*]Popular sem atividade recente: pode merecer uma atualização.
+[*]Texto simples curto: a primeira mensagem tem pouco conteúdo.
+[*]Texto inicial idêntico: mensagens iguais dentro da amostra, como cópias ou modelos.
+[/list]
+
+Mensagens com citações, código, imagens ou BBCodes personalizados ficam fora das verificações de tamanho e de texto idêntico. Visualizações são acumuladas, não visitantes únicos.
+
+[b][size=130]11. Auditoria em lotes[/size][/b]
+
+Analisa todos os tópicos públicos, em lotes de 100, sem o limite de 500 das outras auditorias.
+
+[list=1]
+[*]Clique em Iniciar auditoria.
+[*]Clique em Processar próximo lote quantas vezes for necessário.
+[*]Acompanhe a barra de progresso até aparecer Concluída.
+[/list]
+
+O progresso fica salvo: sair da página apenas pausa a análise, que pode ser retomada depois. São exibidas as 20 análises mais recentes, apenas com totais. Critérios fixos: 100 visualizações, 180 dias e 100 caracteres. A detecção de títulos ou textos duplicados não faz parte desta auditoria.
+
+O total esperado é estimado no início; se tópicos forem criados ou permissões mudarem durante a análise, a porcentagem pode variar. Para excluir uma análise, marque Confirmar exclusão e clique em Excluir.
+
+[b][size=130]12. Compatibilidade SEO[/size][/b]
+
+Ajuda a encontrar conflitos entre o Visibility Center, o estilo e outras extensões, a partir do HTML de uma página.
+
+[list=1]
+[*]Abra uma página pública do fórum em uma janela anônima.
+[*]Exiba o código-fonte (Ctrl+U na maioria dos navegadores) e copie tudo.
+[*]Cole no campo Código-fonte da página.
+[*]Opcionalmente, cole o conteúdo do robots.txt do site.
+[*]Clique em Executar auditoria.
+[/list]
+
+São apontados: meta description ausente ou repetida, várias tags canônicas ou valores diferentes, canônica vazia, diretivas noindex e nofollow, links com identificador de sessão (sid), blocos JSON-LD inválidos ou repetidos, regras Disallow: / e declarações de sitemap no robots.txt.
+
+Copie o código-fonte, e não o texto da página nem o HTML do inspetor do navegador, que já foi modificado por scripts. Nada é armazenado e nenhuma requisição é feita. Os resultados são indícios: a extensão não verifica cabeçalhos HTTP nem regras específicas de cada robô.
+
+[b][size=130]13. Sugestões de links internos[/size][/b]
+
+Informe o ID de um tópico público (o número após t= no endereço) e clique em Executar auditoria. A extensão lista até 10 tópicos com títulos semelhantes, que podem ser citados no tópico para fortalecer os links internos.
+
+O critério é o mesmo do bloco de tópicos relacionados. Se o tópico não for público, aparece a mensagem Tópico público não encontrado.
+
+[b][size=130]14. Links internos quebrados[/size][/b]
+
+Procura, em mensagens públicas aprovadas, links para tópicos, mensagens, fóruns ou anexos do próprio fórum que não existem mais, além de links para tópicos movidos.
+
+[list=1]
+[*]Escolha o tipo de destino ou Todos os tipos.
+[*]Clique em Iniciar análise.
+[*]Use Processar próximo lote para avançar de 100 em 100 mensagens.
+[/list]
+
+Os resultados mostram apenas o lote atual e não são guardados. A coluna Mensagem de origem leva à mensagem que contém o link.
+
+Apenas endereços nativos do fórum são reconhecidos. Não são feitas requisições HTTP: a extensão não testa sites externos, a existência física de arquivos de anexo nem se o destino é público. Cada lote mostra até 200 ocorrências e considera até 100 endereços por mensagem.
+
+[b][size=130]15. Mapa de referências entre tópicos[/size][/b]
+
+Mostra quantos tópicos diferentes citam cada tópico (referências recebidas) e quantos cada tópico cita (referências enviadas).
+
+[list=1]
+[*]Clique em Iniciar auditoria.
+[*]Clique em Processar próximo lote até a análise ser concluída.
+[*]Use o filtro Sem referências recebidas detectadas para ver tópicos que nenhum outro cita.
+[*]Clique em Sugestões relacionadas, na linha de um tópico, para ver tópicos com títulos semelhantes que poderiam citá-lo.
+[/list]
+
+O mapa fica salvo no banco de dados. Para reconstruí-lo depois de muitas mudanças, exclua-o com confirmação e inicie novamente.
+
+Um tópico sem referências é um candidato, não um órfão confirmado: links de navegação, endereços reescritos e edições posteriores à análise não são considerados. As permissões são conferidas novamente ao exibir o resultado.
+
+[b][size=130]16. Monitoramento de robôs[/size][/b]
+
+Registra visitas de robôs a fóruns e tópicos públicos. A aba mostra os totais por categoria, as visitas por robô nos últimos 30 dias e os 100 eventos mais recentes. Clique em uma categoria para filtrar as tabelas.
+
+Os robôs são reconhecidos de duas formas:
+
+[list]
+[*]Robôs cadastrados no phpBB (Geral > Robôs): reconhecidos pelo user agent e pelo IP cadastrados ali.
+[*]Catálogo da extensão: mais de 100 assinaturas de user agent, reconhecidas mesmo quando o phpBB trata o visitante como convidado. Incluem buscadores (Google, Bing, Yandex, Baidu, DuckDuckGo, Apple, Petal, Seznam, Naver…), robôs de IA (GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, PerplexityBot, Google-CloudVertexBot, Meta, Bytespider, Amazonbot, Common Crawl…), ferramentas de SEO (Ahrefs, Semrush, Majestic, Moz…), redes sociais e prévias de link (Facebook, X, LinkedIn, WhatsApp, Telegram, Discord…) e arquivos da web.
+[/list]
+
+Visitantes cujo user agent se identifica como bot, crawler ou spider, mas que não estão no catálogo, aparecem em Outros robôs com o nome informado por eles. Robôs marcados com asterisco foram reconhecidos só pelo catálogo: para o phpBB eles são convidados.
+
+[b]Robôs que o phpBB não reconhece[/b]
+
+O quadro lista os robôs do catálogo que não correspondem a nenhum user agent cadastrado no phpBB. Marque os desejados e clique em Cadastrar selecionados no phpBB. Eles são criados como na página Geral > Robôs (grupo Robôs, ativos, sem IP), o que faz o phpBB gerar links sem identificador de sessão para eles e mostrá-los em Quem está online. Buscadores e IA vêm marcados. Para remover ou desativar um robô cadastrado, use a página Robôs do phpBB.
+
+A identidade não é verificada de forma independente: qualquer um pode usar o user agent de um buscador ou de um robô de IA.
+
+São gravados apenas o nome e a categoria do robô identificado, a conta do robô no phpBB (quando existe), a data, o tipo e o ID da página; IPs e user agents completos não são armazenados. Os registros duram 30 dias. Em fóruns com muito tráfego de robôs, acompanhe o crescimento da tabela.
+
+Para apagar tudo, marque a confirmação na área Excluir dados e clique em Limpar registros.
+
+[b][size=130]17. Tendências de visualizações[/size][/b]
+
+Guarda uma amostra diária do contador de visualizações dos tópicos públicos e mostra quais mais cresceram em 7 e 30 dias.
+
+[list=1]
+[*]Marque Sim em Coletar amostras diárias de visualizações.
+[*]Opcionalmente, marque Exibir tendências na descoberta.
+[*]Ajuste a Retenção (31 a 365 dias; padrão 60).
+[*]Clique em Enviar.
+[/list]
+
+A coleta é feita pelo cron do phpBB, em lotes de até 500 tópicos, no máximo uma vez por minuto, recomeçando a cada novo dia UTC. Os rankings comparam a amostra de ontem com a de 7 ou 30 dias antes, por isso só aparecem depois de 8 e 31 dias de coleta.
+
+Tópicos sem uma das amostras ou sem crescimento não aparecem. Em fóruns grandes com pouco tráfego, o cron pode não completar o dia; nesse caso, configure o cron do sistema no phpBB. Dias incompletos não são preenchidos depois.
+
+[b][size=130]18. Manutenção[/size][/b]
+
+A manutenção remove registros de robôs com mais de 30 dias.
+
+[list]
+[*]Manutenção automática: tarefa do cron do phpBB executada no máximo uma vez por hora. Ativada por padrão. Funciona mesmo com o monitoramento de robôs desligado.
+[*]Limpar registros expirados agora: executa a limpeza imediatamente, sem apagar registros recentes.
+[/list]
+
+Com a manutenção automática desligada, a limpeza continua acontecendo durante visitas de robôs e ao abrir a aba de robôs no ACP, no máximo uma vez por hora.
+
+A página mostra a última execução do cron e a última limpeza. Se a data do cron nunca muda, verifique se o cron do phpBB está funcionando.
+
+[b][size=130]19. Integração com outras extensões[/size][/b]
+
+Outras extensões podem acrescentar endereços públicos ao sitemap, como páginas de um portal ou de uma galeria. Esta seção é voltada a desenvolvedores.
+
+A extensão provedora escuta o evento mundophpbb.visibilitycenter.collect_public_urls e acrescenta itens ao array entries:
+
+[code]public function collect_public_urls($event)
+{
+    $entries = $event['entries'];
+    foreach ($this->get_guest_accessible_urls() as $url)
+    {
+        $entries[] = ['url' => $url, 'guest_public' => true];
+    }
+    $event['entries'] = $entries;
+}[/code]
+
+O método get_guest_accessible_urls() é apenas um exemplo: cada provedora calcula seus próprios endereços usando as permissões de visitante, nunca as do usuário atual.
+
+Regras aplicadas pelo Visibility Center:
+
+[list]
+[*]Apenas itens com guest_public igual a true são aceitos.
+[*]O endereço precisa ser absoluto e começar pelo endereço do fórum.
+[*]Endereços com âncora (#), usuário e senha, caminhos relativos ou parâmetros como sid, token, key e password são descartados.
+[*]São considerados até 1.000 itens; duplicados são removidos.
+[/list]
+
+A extensão confia na declaração da provedora: ela não testa o acesso real nem o código HTTP. Depois de instalar uma provedora confiável, ative Integrações de extensões no sitemap. Sem provedoras, o extensions.xml fica vazio, o que é esperado.
+
+[b][size=130]20. Dados armazenados e privacidade[/size][/b]
+
+O Visibility Center grava apenas:
+
+[list]
+[*]Visitas de robôs: conta, data, tipo e ID da página, por 30 dias.
+[*]Auditorias em lotes: apenas totais, sem lista de tópicos.
+[*]Mapa de referências: pares de IDs de tópicos.
+[*]Amostras diárias de visualizações: ID do tópico, dia e contador, pelo tempo de retenção escolhido.
+[*]Relatórios do Search Console salvos no histórico.
+[/list]
+
+Nenhum dado pessoal de usuários é coletado, e nenhuma requisição externa é feita, exceto a consulta à API do Google iniciada manualmente pelo administrador.
+
+Para remover tudo, desative a extensão e use Excluir dados em Gerenciar extensões. As tabelas e configurações da extensão são apagadas; a constante do config.php, se existir, deve ser removida manualmente.
+
+[b][size=130]21. Solução de problemas[/size][/b]
+
+[b]Os metadados não aparecem no código-fonte[/b]
+
+[list]
+[*]Confira se está desconectado (janela anônima) e se o interruptor geral está ligado.
+[*]Verifique se o grupo Visitantes pode ver e ler o fórum e todos os fóruns acima dele.
+[*]Fóruns com senha e o fórum desativado não recebem metadados.
+[*]Limpe o cache do phpBB após trocar arquivos do estilo.
+[/list]
+
+[b]A descrição é igual ao título[/b]
+
+A primeira mensagem contém formatação que não pode ser convertida com segurança. Veja a seção de metadados.
+
+[b]O link Descobrir tópicos não aparece[/b]
+
+A central de descoberta e o interruptor geral precisam estar ativos. Estilos muito diferentes do prosilver podem não ter o ponto de inserção na barra de navegação; o endereço da página continua funcionando e pode ser adicionado ao menu manualmente.
+
+[b]A Visão geral mostra "—" em Fóruns elegíveis[/b]
+
+As permissões do usuário Anônimo não puderam ser carregadas. Verifique se a conta Anônimo existe e se pertence ao grupo Visitantes.
+
+[b]As tendências ficam vazias[/b]
+
+São necessárias amostras dos dois dias comparados. Aguarde pelo menos 8 dias de coleta para o ranking de 7 dias, e 31 dias para o de 30 dias. Confira também se a data em Última coleta avança.
+
+[b]A Compatibilidade SEO mostra um erro[/b]
+
+O código colado pode ultrapassar 2 MiB, estar vazio ou o PHP pode não ter a extensão DOM.
+
+[b]O nome da categoria aparece como uma chave em maiúsculas[/b]
+
+Acontece quando os arquivos foram substituídos sem desativar e reativar a extensão. Abra a página do Visibility Center uma vez: a extensão corrige os nomes automaticamente. Se persistir, desative e reative a extensão.

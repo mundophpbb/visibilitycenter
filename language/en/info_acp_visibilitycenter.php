@@ -1,8 +1,9 @@
 <?php
 if (!defined('IN_PHPBB')) { exit; }
 $lang = array_merge($lang ?? [], [
-	'ACP_VC_TITLE' => 'Visibility Center',
-	'ACP_VC_SETTINGS' => 'Visibility settings',
+	'ACP_VISIBILITYCENTER_TITLE' => 'Visibility Center',
+	'ACP_VC_TITLE' => 'Visibility Center', // legacy module name until migration v311 runs
+	'ACP_VISIBILITYCENTER_SETTINGS' => 'Visibility settings',
 	'VC_INTRO' => 'Metadata, sitemaps, audits and reports for content that guests can read. Metadata is emitted for guests and recognised search engine bots. Disable overlapping features in other SEO extensions.',
 	'VC_ENABLED' => 'Enable extension features',
 	'VC_DESCRIPTION' => 'Meta descriptions',

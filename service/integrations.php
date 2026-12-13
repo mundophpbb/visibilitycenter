@@ -14,9 +14,22 @@ class integrations
 	public function collect($base)
 	{
 		$entries = [];
-		$event = $this->dispatcher->trigger_event('mundophpbb.visibilitycenter.collect_public_urls', compact('entries'));
+
+		/**
+		 * Collect public URLs from other extensions for the sitemap.
+		 *
+		 * Only entries with 'guest_public' => true and an absolute 'url' inside the board
+		 * are accepted; at most 1000 entries are read.
+		 *
+		 * @event mundophpbb.visibilitycenter.collect_public_urls
+		 * @var array entries Array of ['url' => string, 'guest_public' => bool]
+		 * @since 1.9.0
+		 */
+		$vars = array('entries');
+		extract($this->dispatcher->trigger_event('mundophpbb.visibilitycenter.collect_public_urls', compact($vars)));
+
 		$urls = [];
-		foreach (is_array($event['entries']) ? array_slice($event['entries'], 0, 1000) : [] as $entry)
+		foreach (is_array($entries) ? array_slice($entries, 0, 1000) : [] as $entry)
 		{
 			if (!is_array($entry) || ($entry['guest_public'] ?? false) !== true || !isset($entry['url']) || !is_string($entry['url']))
 			{

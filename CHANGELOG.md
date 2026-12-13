@@ -1,3 +1,50 @@
+## 3.3.0
+
+### Added
+- Crawler catalogue (`service/bot_catalog.php`) with more than 100 user agent signatures in six categories: search engines, artificial intelligence (GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, Claude-User, PerplexityBot, Google-CloudVertexBot, Meta, Bytespider, Amazonbot, CCBot, …), SEO tools, social/link previews, web archives and others.
+- Bot monitoring now records crawlers that phpBB treats as guests when their user agent matches the catalogue, or announces itself as a bot/crawler/spider (category "Other crawlers"). Previously only phpBB bot accounts were recorded, so most boards saw only Google, Bing and Majestic.
+- Bot tab: totals per category with filter, category badges, marker for crawlers not registered in phpBB.
+- "Crawlers phpBB does not recognise": lists catalogue crawlers that match no phpBB bot agent and registers the selected ones in phpBB's bots table (Bots group, active, no IP; same as the core page), with admin log entries.
+
+### Changed
+- Visits store the identified crawler name and category. phpBB bot accounts are shown without the " [Bot]" suffix so old and new records of the same crawler are merged.
+
+### Fixed
+- EPV: the `mundophpbb.visibilitycenter.collect_public_urls` event now uses the standard phpBB event form (`$vars = array(...)` + `extract(trigger_event(...))`) with its docblock. Listener contract unchanged: listeners still modify `$event['entries']`.
+- "Delete data" (purge) failed with `CANNOT_REMOVE_MODULE`: reverting v311 renamed the ACP mode back to `ACP_VC_SETTINGS`, but v100's revert looks it up by the title in `acp/main_info.php`, so the mode was skipped and the category could not be removed. v311 now only renames the category back. In addition, `ext.php` removes the extension's ACP mode rows through the module manager before every purge step, which also completes purges that were already interrupted by this error.
+- EPV: bot report queries no longer build column lists from variables.
+
+- Duplicate canonical tags for guests and bots: phpBB 3.3 already outputs `<link rel="canonical">` on viewtopic/viewforum (`U_CANONICAL`), and the extension added a second one with a different URL (`viewtopic.php?f=…&t=…`). The extension's canonical is now only printed when the page has none.
+- Topic URLs in `og:url`, JSON-LD, the sitemap, the discovery page and related topics now use phpBB's canonical form `viewtopic.php?t=…`, so each topic has a single address.
+
+### Upgrade
+- Migration `v330` adds `bot_name` and `bot_category` to `vc_bot_visits`. Disable and enable the extension after replacing the files. Until the migration runs, only phpBB bot accounts are recorded, as before.
+
+## 3.2.0
+
+### Added
+- Built-in help: new **Help** tab (Support group) with the complete extension guide (21 sections) and the Google Search Console tutorial (10 sections), generated from `docs/*.txt` into `language/{en,pt_br}/acp_help.php` by `docs/build_help.py`.
+- Contextual **Help** button on every ACP page, linking to the matching section; "Learn more" links on the Search Console API, history and error boxes.
+- Board FAQ block "Discovering topics" (faq.php) explaining the discovery page, rankings, trends, related topics and public-only scope. Only questions for enabled features are shown; the block is hidden when neither discovery nor related topics is active.
+- Search Console API errors now show the likely cause (credentials file, cURL, private key, network, rejected credentials, access denied, rate limit, Google unavailable, property, period, unexpected response).
+- Warning when the API connection works but no authorised property is returned.
+- `docs/` folder with the guide and tutorial in Portuguese and English.
+
+### Fixed
+- Saving an API report to history while the history was full (or storage otherwise failed) hid the retrieved report behind a generic API error. The report is now shown and only the history warning appears, as with CSV imports.
+
+No schema changes; no new migration.
+
+## 3.1.2
+
+- Self-healing: when the Visibility Center ACP page is opened and migration v311 has not run yet (files replaced without disabling/enabling), the extension renames its own module rows and clears the ACP menu cache once.
+- Legacy ACP_VC_TITLE language key kept (no core collision) so the category name never shows as a raw key. ACP_VC_SETTINGS stays removed because it belongs to phpBB core.
+
+## 3.1.1
+
+- Fix: ACP_VC_SETTINGS is also phpBB core's "Spambot countermeasures" language key; the extension overrode it and renamed that core ACP page. Keys renamed to ACP_VISIBILITYCENTER_TITLE / ACP_VISIBILITYCENTER_SETTINGS; migration v311 updates only this extension's module rows.
+- Slightly smaller ACP font sizes.
+
 # Changelog
 
 ## 3.1.0 - 2026-12-01
@@ -22,7 +69,12 @@
 - Redesigned ACP: header with status, sidebar navigation with icons, overview dashboard (public forums/topics, active features, quick links with copy buttons), grouped settings with Yes/No switches and explanations, statistic cards, badges, progress bars, empty states and a guarded "delete data" area. Delete buttons stay disabled until confirmed (progressive enhancement, server-side checks unchanged).
 - Redesigned discovery page and related-topics block using the active style's native colours.
 
-No schema or configuration changes; no new migration.
+### Validation
+- Search Console credentials are read from the `VC_GOOGLE_CREDENTIALS` constant (defined in `config.php`) instead of `getenv()`, which EPV rejects. **Upgrade note:** boards that used the environment variable must add `define('VC_GOOGLE_CREDENTIALS', '/absolute/path/key.json');` to `config.php`.
+- Sitemap XML escaping uses `utf8_htmlspecialchars()` instead of native `htmlspecialchars()`.
+- License file renamed to `license.txt`; `composer.json` indented with tabs.
+
+No schema changes; no new migration.
 
 ## 3.0.0
 

@@ -1,0 +1,523 @@
+[b][size=150]Tutorial — Setting up Google Search Console in Visibility Center[/size][/b]
+
+In this tutorial we will set up Google Search Console, register the board's sitemap and use the analysis tools provided by Visibility Center.
+
+Revised for Visibility Center 3.2.0. If you used the API integration in version 3.0.0, read Step 7 of section 7: the credentials path is now defined in config.php instead of an environment variable.
+
+[b][size=130]1. What is Google Search Console?[/size][/b]
+
+Google Search Console is a free Google tool that lets administrators follow how their sites appear in search results.
+
+With it you can:
+
+[list]
+[*]Find out which pages appear in Google searches.
+[*]See the keywords visitors used.
+[*]Track clicks and impressions.
+[*]See the average position of pages in search results.
+[*]Identify indexing problems.
+[*]Submit sitemaps.
+[*]Inspect individual URLs.
+[*]Identify crawling problems.
+[*]Follow the evolution of the site's visibility.
+[/list]
+
+Visibility Center complements this tool by letting you analyse, store and compare performance reports directly in the phpBB administration control panel.
+
+[b][size=130]2. Registering your board in Google Search Console[/size][/b]
+
+[list=1]
+[*]Go to: [url=https://search.google.com/search-console]Google Search Console[/url]
+[*]Sign in with your Google account.
+[*]Click Add property.
+[*]Choose one of the registration methods offered.
+[/list]
+
+[b]Domain property[/b]
+
+Example:
+
+[code]example.com[/code]
+
+This option covers every subdomain and protocol of the domain. Verification is done through DNS.
+
+[b]URL-prefix property[/b]
+
+Example:
+
+[code]https://example.com/forum/[/code]
+
+This option tracks one specific address, including its protocol and path.
+
+Verification can use any method Google offers, such as an HTML file, a meta tag or DNS.
+
+[b]Which one should I choose?[/b]
+
+If you can manage your domain's DNS, a domain property is a good choice to follow the whole site.
+
+If you want to follow only a board installed in a subfolder, use a URL-prefix property.
+
+[b][size=130]3. Verifying the property[/size][/b]
+
+To verify with a DNS record:
+
+[list=1]
+[*]Copy the TXT record provided by Google.
+[*]Open your domain's DNS management panel.
+[*]Add a new TXT record.
+[*]Enter the name and value as instructed by Google.
+[*]Save the record.
+[*]Return to Google Search Console.
+[*]Click Verify.
+[/list]
+
+DNS propagation may take some time.
+
+If you use HTML file verification, upload the file provided by Google to the location shown during verification.
+
+Do not remove the file or record after the property is confirmed: Google may check for it again.
+
+Official documentation: [url=https://support.google.com/webmasters/answer/9008080?hl=en]Verify your site ownership[/url]
+
+[b][size=130]4. Setting up the Visibility Center sitemap[/size][/b]
+
+A sitemap is an XML file that helps search engines discover a site's public content.
+
+Visibility Center automatically generates a sitemap index containing the forums and topics an unregistered visitor can read. Password-protected forums, unapproved topics and moved topics are left out.
+
+To enable it:
+
+[list=1]
+[*]Open the phpBB ACP.
+[*]Go to Extensions > Visibility Center.
+[*]In the sidebar, under General, click Visibility settings.
+[*]In the General group, set Enable extension features to Yes.
+[*]In the Sitemap group, set Sitemap XML to Yes.
+[*]Click Submit.
+[*]Go back to the Overview and use the Copy button next to Sitemap URL.
+[/list]
+
+The address usually looks like this:
+
+[code]https://example.com/forum/app.php/visibility/sitemap/index.xml[/code]
+
+It depends on your domain and phpBB folder. Always use the address shown by the extension.
+
+[b]Submitting the sitemap to Google[/b]
+
+[list=1]
+[*]Open Google Search Console.
+[*]Select the board's property.
+[*]Open the Sitemaps section.
+[*]Enter the sitemap address as requested by Google.
+[*]Click Submit.
+[*]Check the processing result later.
+[/list]
+
+Before submitting, open the sitemap address in a private browser window and make sure the XML loads without signing in. A 404 error means one of the two options above is off or the board is disabled.
+
+You do not need to submit every XML file listed in the index. The index points to one forums file and to topic files with up to 1,000 addresses each.
+
+[b]Important:[/b] submitting a sitemap helps pages get discovered, but does not guarantee they will all be indexed.
+
+[b][size=130]5. Understanding Google Search Console metrics[/size][/b]
+
+[b]Impressions[/b]
+
+The number of times Google counted a result from your site as shown in searches, following the rules of each result type.
+
+[b]Clicks[/b]
+
+The clicks counted on search results that took users to the site.
+
+[b]CTR — Click Through Rate[/b]
+
+The ratio between clicks and impressions.
+
+Example:
+
+[code]Impressions: 10,000
+Clicks: 500
+
+CTR: 5%[/code]
+
+A low CTR may suggest reviewing titles and descriptions, although it also depends on position, search type and user intent.
+
+[b]Average position[/b]
+
+The average position of the site's or page's top result, according to the grouping used in the report.
+
+A numerically lower average position usually means better ranking.
+
+[b]Queries[/b]
+
+The terms users searched for that produced performance data for the site.
+
+[b]Pages[/b]
+
+The site addresses associated with performance data in search results.
+
+[b][size=130]6. Using manual CSV import[/size][/b]
+
+This is the simplest way to use Google Search Console data in Visibility Center.
+
+No API setup or Google Cloud credentials are needed. The import makes no connection to Google.
+
+[b]Exporting the reports[/b]
+
+[list=1]
+[*]Open Google Search Console.
+[*]Select the board's property.
+[*]Open Performance > Search results.
+[*]Choose the period and write down the start and end dates.
+[*]Check the filters applied.
+[*]Click Export.
+[*]Choose CSV.
+[*]Extract the files from the package Google provides.
+[/list]
+
+Depending on the language, you will find files named like:
+
+[list]
+[*]Queries.csv or Consultas.csv — search queries.
+[*]Pages.csv or Páginas.csv — pages.
+[*]Countries.csv — countries.
+[*]Devices.csv — devices.
+[*]Chart.csv — chart data.
+[/list]
+
+Visibility Center only accepts the queries and pages reports. Country, device and chart files are rejected.
+
+The file must be UTF-8, up to 2 MiB and up to 1,000 rows. English and Portuguese headers are recognised, and both comma and semicolon work as separators.
+
+[b]Importing into Visibility Center[/b]
+
+[list=1]
+[*]Open the phpBB ACP.
+[*]Go to Extensions > Visibility Center.
+[*]In the sidebar, under Analytics, click Google Search Console.
+[*]In the Import CSV export box, select the queries or pages file.
+[*]Enter the start and end of the exported period.
+[*]Optionally tick Save report to history.
+[*]Click Analyze report.
+[/list]
+
+Dates are only required when the report is saved to history. If they are missing, the analysis is still shown and only the save fails, with a warning.
+
+The extension shows metrics calculated from the imported rows:
+
+[list]
+[*]Imported rows, summed clicks and impressions.
+[*]CTR calculated from the totals.
+[*]Average position weighted by each row's impressions.
+[*]The Review opportunity column, flagged on rows with at least 100 impressions and a CTR below 2%.
+[/list]
+
+Totals cover only the rows in the file, not the whole property. Google limits exports to the most relevant rows, so numbers may be lower than those in the Search Console chart.
+
+[b][size=130]7. Setting up the direct API integration[/size][/b]
+
+The direct integration retrieves Google Search Console data without exporting CSV files by hand.
+
+This feature is optional and recommended for administrators who can access the hosting server's files.
+
+[b]Requirements[/b]
+
+[list]
+[*]A property set up in Google Search Console.
+[*]A Google account with administrative access to the property.
+[*]A Google Cloud project.
+[*]Google Search Console API enabled.
+[*]A service account.
+[*]PHP with the cURL and OpenSSL extensions.
+[*]Permission to edit phpBB's config.php and to store a file outside the public folder.
+[*]Outgoing HTTPS connections allowed by the server.
+[/list]
+
+[b][size=120]Step 1 — Create a Google Cloud project[/size][/b]
+
+[list=1]
+[*]Go to: [url=https://console.cloud.google.com/]Google Cloud Console[/url]
+[*]Click the project selector.
+[*]Choose New project.
+[*]Enter a project name.
+[/list]
+
+Example:
+
+[code]Visibility Center[/code]
+
+Finish creating it and select the new project.
+
+[b][size=120]Step 2 — Enable the API[/size][/b]
+
+[list=1]
+[*]In Google Cloud Console, open APIs & Services.
+[*]Open the API Library.
+[*]Search for Google Search Console API.
+[*]Select the API.
+[*]Click Enable.
+[/list]
+
+Direct link: [url=https://console.cloud.google.com/apis/library/searchconsole.googleapis.com]Google Search Console API[/url]
+
+[b][size=120]Step 3 — Create a service account[/size][/b]
+
+[list=1]
+[*]In Google Cloud Console, open IAM & Admin.
+[*]Select Service Accounts.
+[*]Click Create service account.
+[*]Enter a name.
+[*]Finish creating it.
+[/list]
+
+Example name:
+
+[code]visibility-center[/code]
+
+An address like this will be created:
+
+[code]visibility-center@project-name.iam.gserviceaccount.com[/code]
+
+This address is used to grant access to the Search Console property.
+
+The service account does not need broad administrative roles in the Google Cloud project just to read Search Console reports.
+
+[b][size=120]Step 4 — Generate the JSON credentials[/size][/b]
+
+[list=1]
+[*]Select the service account you created.
+[*]Open the Keys tab.
+[*]Click Add key.
+[*]Choose Create new key.
+[*]Choose JSON.
+[*]Click Create.
+[*]Save the file somewhere safe.
+[/list]
+
+If key creation is blocked by an organisation policy, ask the person responsible or use manual CSV import.
+
+[b][color=#BF0000]WARNING: the JSON file contains a private key and must not be shared, published or pushed to a GitHub repository.[/color][/b]
+
+[b][size=120]Step 5 — Authorise the service account in Search Console[/size][/b]
+
+Creating the service account in Google Cloud does not give it access to the board's data.
+
+You must authorise it on the matching property.
+
+[list=1]
+[*]Open Google Search Console.
+[*]Select the board's property.
+[*]Open Settings.
+[*]Open Users and permissions.
+[*]Click Add user.
+[*]Enter the service account address.
+[*]Grant Restricted permission, which is enough to read performance reports.
+[*]Save.
+[/list]
+
+The service account does not need to own the property. Visibility Center accepts properties where the account is an owner, full user or restricted user; properties that are only pending verification are not listed.
+
+Visibility Center uses this OAuth 2.0 scope:
+
+[code]https://www.googleapis.com/auth/webmasters.readonly[/code]
+
+This limits the integration to authorised read operations.
+
+[b][size=120]Step 6 — Store the JSON file on the server[/size][/b]
+
+Store the credentials file outside the hosting account's public folder.
+
+Example layout:
+
+[code]/home/user/
+    private/
+        google-search-console.json
+    public_html/
+        forum/
+            ext/
+            styles/
+            config.php[/code]
+
+In this example the credentials file is outside public_html.
+
+Make sure only the administrator and the PHP process can read the file. On Linux servers, permissions such as 600 or 640 are usually suitable, depending on the user that runs PHP.
+
+Do not upload the JSON file to the extension folder, the attachments folder, a public folder or a Git repository. The file must be at most 64 KiB, which fits any key generated by Google.
+
+[b][size=120]Step 7 — Enter the path in config.php[/size][/b]
+
+Since version 3.1.0, Visibility Center reads the credentials path from the constant:
+
+[code]VC_GOOGLE_CREDENTIALS[/code]
+
+Define it in config.php, in the phpBB root folder. Open the file in a text editor and add a line at the end with the absolute path of the JSON file:
+
+[code]define('VC_GOOGLE_CREDENTIALS', '/home/user/private/google-search-console.json');[/code]
+
+When editing config.php:
+
+[list]
+[*]Keep a copy of the file before changing it.
+[*]Use single quotes and end the line with a semicolon.
+[*]If the file ends with the PHP closing tag, put the line before it.
+[*]Save the file as UTF-8 without BOM.
+[/list]
+
+No server restart or cache purge is needed: the constant applies on the next page load.
+
+[b]Upgrading from version 3.0.0[/b]
+
+Version 3.0.0 used the VC_GOOGLE_CREDENTIALS environment variable, set in PHP-FPM (env[...]) or Apache (SetEnv). It is no longer read because phpBB's official extension validator does not allow environment variable access. After upgrading, add the line above to config.php; the old server setting can be removed.
+
+[b][size=120]Step 8 — Test the connection in Visibility Center[/size][/b]
+
+When setup is complete:
+
+[list=1]
+[*]Open the phpBB ACP.
+[*]Go to Extensions > Visibility Center.
+[*]In the sidebar, under Analytics, click Google Search Console.
+[*]Find the Google Search Console API box.
+[*]Click Test connection and list properties.
+[*]Check that Connection successful appears and that the authorised properties are listed.
+[/list]
+
+The report form only appears after a successful test, because the property list is fetched from Google on each test.
+
+Examples of property identifiers:
+
+[code]sc-domain:example.com[/code]
+
+or:
+
+[code]https://example.com/forum/[/code]
+
+The identifier must match the property registered in Google Search Console exactly.
+
+[b][size=120]Step 9 — Retrieve a report[/size][/b]
+
+[list=1]
+[*]Select the property.
+[*]Enter the period start.
+[*]Enter the period end.
+[*]Under Report type, choose Search queries or Pages.
+[*]Optionally tick Save report to history.
+[*]Click Retrieve report.
+[/list]
+
+The extension opens a secure connection to Google and shows the data returned by the API in the same format as the CSV import.
+
+Query details:
+
+[list]
+[*]Up to 1,000 rows are returned, in Google's order.
+[*]Only web search results are included.
+[*]Only finalised data is requested. The two or three most recent days are usually not final yet and may be empty.
+[*]Totals cover the returned rows, not the whole property.
+[*]When saved to history, the report also records the property it came from.
+[/list]
+
+Retrieval is always started by the administrator. Visibility Center does not sync data in the background, does not store access tokens and makes no request to Google outside this page.
+
+[b][size=130]8. Report history and comparison[/size][/b]
+
+Reports imported from CSV or retrieved through the API can be stored for later comparison.
+
+[b]Saving[/b]
+
+Tick Save report to history before analysing or retrieving the report and enter the actual period dates. History holds up to 100 reports. An identical report with the same period is recognised and not duplicated; in that case the message Report saved or already present appears.
+
+[b]Opening and deleting[/b]
+
+In the Report history box each entry shows its number, period and type. Use Open report to display its metrics and rows again. To delete one, tick Confirm deletion and click Delete; the button stays disabled until you confirm.
+
+[b]Comparing[/b]
+
+[list=1]
+[*]Under Previous period, choose the older report.
+[*]Under Recent period, choose the newer report.
+[*]Click Compare reports.
+[/list]
+
+The order does not matter: the earlier period is always used as the baseline. A comparison is only accepted when:
+
+[list]
+[*]Both reports have the same type (queries with queries, pages with pages).
+[*]The periods do not overlap.
+[*]Both reports belong to the same property. API reports record the property and CSV reports do not, so a CSV report cannot be compared with an API report.
+[/list]
+
+The result shows the change in clicks, impressions, CTR (in percentage points) and average position, followed by click changes for queries or pages present in both reports. Entries present in only one report are not treated as zero clicks; they are simply left out.
+
+For fair comparisons, use periods of the same length and the same Search Console filters. Remember that for average position a negative change is an improvement.
+
+[b][size=130]9. Disconnecting and protecting the integration[/size][/b]
+
+To turn the API integration off:
+
+[list=1]
+[*]Remove the define('VC_GOOGLE_CREDENTIALS', ...) line from config.php.
+[*]In Search Console, under Settings > Users and permissions, remove the service account.
+[*]In Google Cloud, delete the service account key or the account itself.
+[*]Delete the JSON file from the server.
+[/list]
+
+Reports already saved remain available and can be deleted one by one. They are stored only in the board database and shown only to administrators with access to Visibility Center.
+
+If you suspect the key was exposed, delete it immediately in Google Cloud and create a new one.
+
+[b][size=130]10. Common problems[/size][/b]
+
+Since version 3.2.0, when an API request fails Visibility Center shows the likely reason right below the error message.
+
+[b]"Invalid or unsupported CSV report"[/b]
+
+[list]
+[*]Make sure the file is the queries or pages report, not countries, devices or chart.
+[*]Do not open and save the file in Excel before importing: it may change the encoding and separator.
+[*]Check the 2 MiB and 1,000-row limits.
+[/list]
+
+[b]"Unable to process history"[/b]
+
+[list]
+[*]Enter both dates when saving, with the end on or after the start.
+[*]History may be full: delete old reports.
+[*]When comparing, check type, overlapping periods and property.
+[/list]
+
+[b]Credentials file not found or invalid[/b]
+
+[list]
+[*]Check that the line was added to the right config.php and that the path is absolute.
+[*]Make sure PHP can read the file and its folder.
+[*]Use the original JSON file generated by Google, of the service account type.
+[*]On hosts with open_basedir, the file's folder must be among the allowed paths.
+[/list]
+
+[b]No connection to Google[/b]
+
+The server could not open an outgoing HTTPS connection. Ask your host about firewall, DNS or outbound blocking.
+
+[b]Credentials rejected by Google[/b]
+
+The key may have been deleted or disabled, or the server clock may be off. Create a new key and check the server time.
+
+[b]Access denied[/b]
+
+The API may not be enabled in the project, or the service account was not added to the property. Repeat Steps 2 and 5.
+
+[b]No property listed[/b]
+
+The connection worked but the service account has no access to any verified property. Add the service account address under Users and permissions.
+
+[b]Empty report[/b]
+
+There may be no finalised data in the period. Choose a period ending at least three days before today.
+
+[b]Rate limit[/b]
+
+Google has temporarily limited requests. Wait a few minutes and try again.
+
+Official documentation: [url=https://developers.google.com/webmaster-tools/v1/how-tos/search_analytics]Search Analytics API[/url]

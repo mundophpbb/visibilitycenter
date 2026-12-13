@@ -7,7 +7,7 @@
 <header class="vc-hero">
 	<div class="vc-hero-icon" aria-hidden="true"><i class="icon fa-eye fa-fw"></i></div>
 	<div class="vc-hero-text">
-		<h1>{{ lang('ACP_VC_TITLE') }}{% if VC_VERSION %} <span class="vc-version">v{{ VC_VERSION }}</span>{% endif %}</h1>
+		<h1>{{ lang('ACP_VISIBILITYCENTER_TITLE') }}{% if VC_VERSION %} <span class="vc-version">v{{ VC_VERSION }}</span>{% endif %}</h1>
 		<p>{{ lang('VC_INTRO') }}</p>
 	</div>
 	<div class="vc-hero-status">
@@ -18,7 +18,7 @@
 </header>
 
 <div class="vc-layout">
-<nav class="vc-nav" aria-label="{{ lang('ACP_VC_TITLE') }}">
+<nav class="vc-nav" aria-label="{{ lang('ACP_VISIBILITYCENTER_TITLE') }}">
 {% for group in vc_groups %}
 	<div class="vc-nav-group vc-nav-{{ group.KEY }}">
 		<span class="vc-nav-title">{{ group.TITLE|e }}</span>
@@ -32,12 +32,13 @@
 <main class="vc-main">
 <div class="vc-page-head">
 	<h2><i class="icon {{ VC_TAB_ICON }} fa-fw" aria-hidden="true"></i> {{ VC_TAB_TITLE|e }}</h2>
+	{% if U_VC_HELP_TOPIC %}<a class="button2 vc-help-link" href="{{ U_VC_HELP_TOPIC }}"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i> {{ lang('VC_HELP_BUTTON') }}</a>{% endif %}
 </div>
 
 {# ================================================================ OVERVIEW #}
 {% if VC_TAB == 'overview' %}
 {% if VC_BOARD_DISABLED %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_BOARD_DISABLED') }}</p></div>{% endif %}
-{% if not VC_ENABLED %}<div class="vc-alert vc-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_HINT_DISABLED') }} <a href="{{ U_VC_TAB_SETTINGS }}">{{ lang('ACP_VC_SETTINGS') }} &raquo;</a></p></div>{% endif %}
+{% if not VC_ENABLED %}<div class="vc-alert vc-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_HINT_DISABLED') }} <a href="{{ U_VC_TAB_SETTINGS }}">{{ lang('ACP_VISIBILITYCENTER_SETTINGS') }} &raquo;</a></p></div>{% endif %}
 {% if VC_SCOPE_FAILED %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_AUDIT_FAILED') }}</p></div>{% endif %}
 
 <div class="vc-stats">
@@ -177,18 +178,36 @@
 {% if VC_TAB == 'bots' %}
 <p class="vc-lead">{{ lang('VC_BOTS_EXPLAIN') }}</p>
 {% if not VC_BOTS %}<div class="vc-alert vc-alert-info"><i class="icon fa-info-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_HINT_FEATURE_OFF') }}</p></div>{% endif %}
+<div class="vc-stats vc-bot-cats">
+	<a class="vc-stat{% if not VC_BOTS_FILTER %} vc-stat-active{% endif %}" href="{{ U_VC_BOTS_BASE }}"><i class="icon fa-android fa-fw" aria-hidden="true"></i><strong>{{ VC_BOTS_TOTAL }}</strong><span>{{ lang('VC_BOTS_CAT_ALL') }} &middot; {{ lang('VC_BOTS_DISTINCT', VC_BOTS_DISTINCT) }}</span></a>
+	{% for cat in vc_bot_categories %}<a class="vc-stat vc-cat-{{ cat.KEY }}{% if cat.ACTIVE %} vc-stat-active{% endif %}" href="{{ U_VC_BOTS_BASE }}&amp;vc_bot_cat={{ cat.KEY }}"><strong>{{ cat.VISITS }}</strong><span>{{ lang('VC_BOTS_CAT_' ~ cat.KEY|upper) }} &middot; {{ lang('VC_BOTS_DISTINCT', cat.BOTS) }}</span></a>{% endfor %}
+</div>
 <div class="vc-columns">
 <section class="vc-card">
 	<h3 class="vc-card-title"><i class="icon fa-bar-chart fa-fw" aria-hidden="true"></i> {{ lang('VC_BOTS_SUMMARY') }}</h3>
-	<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_BOT_NAME') }}</th><th class="vc-num">{{ lang('VC_AUDIT_COUNT') }}</th><th>{{ lang('VC_BOT_LAST') }}</th></tr></thead><tbody>
-	{% for row in vc_bots_rows %}<tr><td><i class="icon fa-android fa-fw vc-muted" aria-hidden="true"></i> {{ row.NAME|e }}</td><td class="vc-num"><strong>{{ row.COUNT }}</strong></td><td class="vc-nowrap">{{ row.LAST|e }}</td></tr>{% else %}<tr><td colspan="3" class="vc-empty">{{ lang('VC_BOTS_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+	<div class="vc-table" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_BOT_NAME') }}</th><th>{{ lang('VC_BOTS_CATEGORY') }}</th><th class="vc-num">{{ lang('VC_AUDIT_COUNT') }}</th><th>{{ lang('VC_BOT_LAST') }}</th></tr></thead><tbody>
+	{% for row in vc_bots_rows %}<tr><td>{{ row.NAME|e }}{% if not row.PHPBB %} <span class="vc-muted" title="{{ lang('VC_BOTS_NOT_PHPBB_EXPLAIN')|e('html_attr') }}">*</span>{% endif %}</td><td><span class="vc-badge vc-cat-{{ row.CATEGORY }}">{{ lang('VC_BOTS_CAT_' ~ row.CATEGORY|upper) }}</span></td><td class="vc-num"><strong>{{ row.COUNT }}</strong></td><td class="vc-nowrap">{{ row.LAST|e }}</td></tr>{% else %}<tr><td colspan="4" class="vc-empty">{{ lang('VC_BOTS_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+	<p class="vc-muted vc-small">* {{ lang('VC_BOTS_NOT_PHPBB_EXPLAIN') }}</p>
 </section>
 <section class="vc-card">
 	<h3 class="vc-card-title"><i class="icon fa-history fa-fw" aria-hidden="true"></i> {{ lang('VC_BOTS_RECENT') }}</h3>
 	<div class="vc-table vc-table-scroll" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th>{{ lang('VC_BOT_NAME') }}</th><th>{{ lang('VC_BOT_LAST') }}</th><th>{{ lang('VC_BOT_PAGE') }}</th></tr></thead><tbody>
-	{% for row in vc_bot_visits %}<tr><td>{{ row.NAME|e }}</td><td class="vc-nowrap">{{ row.TIME|e }}</td><td><span class="vc-badge {% if row.TOPIC %}vc-badge-info{% endif %}">{% if row.TOPIC %}{{ lang('VC_AUDIT_TOPIC') }}{% else %}{{ lang('VC_BOT_FORUM') }}{% endif %}</span> #{{ row.ID }}</td></tr>{% else %}<tr><td colspan="3" class="vc-empty">{{ lang('VC_BOTS_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
+	{% for row in vc_bot_visits %}<tr><td><span class="vc-dot vc-cat-{{ row.CATEGORY }}" title="{{ lang('VC_BOTS_CAT_' ~ row.CATEGORY|upper)|e('html_attr') }}"></span> {{ row.NAME|e }}</td><td class="vc-nowrap">{{ row.TIME|e }}</td><td><span class="vc-badge {% if row.TOPIC %}vc-badge-info{% endif %}">{% if row.TOPIC %}{{ lang('VC_AUDIT_TOPIC') }}{% else %}{{ lang('VC_BOT_FORUM') }}{% endif %}</span> #{{ row.ID }}</td></tr>{% else %}<tr><td colspan="3" class="vc-empty">{{ lang('VC_BOTS_NONE') }}</td></tr>{% endfor %}</tbody></table></div>
 </section>
 </div>
+<form method="post" action="{{ U_ACTION }}" class="vc-card">
+	<h3 class="vc-card-title"><i class="icon fa-user-plus fa-fw" aria-hidden="true"></i> {{ lang('VC_BOTS_REG_TITLE') }}</h3>
+	<p>{{ lang('VC_BOTS_REG_EXPLAIN', U_VC_PHPBB_BOTS) }}</p>
+	{% if vc_bots_missing %}
+	<div class="vc-table vc-table-scroll" tabindex="0"><table class="table1 vc-grid-table"><thead><tr><th class="vc-nowrap"><label><input type="checkbox" data-vc-all="vc_bot_agents[]"> {{ lang('VC_BOTS_REG_ALL') }}</label></th><th>{{ lang('VC_BOTS_CATEGORY') }}</th><th>{{ lang('VC_BOTS_REG_AGENT') }}</th></tr></thead><tbody>
+	{% for bot in vc_bots_missing %}<tr><td><label><input type="checkbox" name="vc_bot_agents[]" value="{{ bot.AGENT|e('html_attr') }}"{% if bot.CHECKED %} checked{% endif %}> {{ bot.NAME|e }} [Bot]</label></td><td><span class="vc-badge vc-cat-{{ bot.CATEGORY }}">{{ lang('VC_BOTS_CAT_' ~ bot.CATEGORY|upper) }}</span></td><td><code>{{ bot.AGENT|e }}</code></td></tr>{% endfor %}
+	</tbody></table></div>
+	<p><button class="button1" type="submit" name="vc_bots_register" value="1"><i class="icon fa-user-plus fa-fw" aria-hidden="true"></i> {{ lang('VC_BOTS_REG_SUBMIT') }}</button></p>
+	{% else %}
+	<div class="vc-alert vc-alert-ok"><i class="icon fa-check fa-fw" aria-hidden="true"></i><p>{{ lang('VC_BOTS_REG_COMPLETE') }}</p></div>
+	{% endif %}
+	{{ S_FORM_TOKEN }}
+</form>
 <form method="post" action="{{ U_ACTION }}" class="vc-danger">
 	<h3><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i> {{ lang('VC_DANGER_ZONE') }}</h3>
 	<label class="vc-check"><input type="checkbox" name="vc_bots_confirm" value="1" required data-vc-arm="vc_bots_clear_btn"> {{ lang('VC_BOTS_CONFIRM') }}</label>
@@ -220,9 +239,9 @@
 <div class="vc-columns">
 <section class="vc-card" id="vc-search-console">
 	<h3 class="vc-card-title"><i class="icon fa-cloud fa-fw" aria-hidden="true"></i> {{ lang('VC_API_TITLE') }}</h3>
-	<p class="vc-muted">{{ lang('VC_API_EXPLAIN') }}</p>
-	{% if VC_API_ERROR %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_API_ERROR') }}</p></div>{% endif %}
-	{% if VC_API_OK %}<div class="vc-alert vc-alert-ok"><i class="icon fa-plug fa-fw" aria-hidden="true"></i><p>{{ lang('VC_API_OK') }}</p></div>{% endif %}
+	<p class="vc-muted">{{ lang('VC_API_EXPLAIN') }} <a href="{{ U_VC_HELP_GSC_API }}">{{ lang('VC_HELP_MORE') }}</a></p>
+	{% if VC_API_ERROR %}<div class="vc-alert vc-alert-error"><i class="icon fa-times-circle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_API_ERROR') }}{% if VC_API_REASON %}<br><strong>{{ lang('VC_API_REASON') }}</strong> {{ VC_API_REASON }}{% endif %} <a href="{{ U_VC_HELP_GSC_TROUBLE }}">{{ lang('VC_HELP_MORE') }}</a></p></div>{% endif %}
+	{% if VC_API_OK %}<div class="vc-alert vc-alert-ok"><i class="icon fa-plug fa-fw" aria-hidden="true"></i><p>{{ lang('VC_API_OK') }}</p></div>{% if not vc_api_sites|length %}<div class="vc-alert vc-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('VC_API_NO_SITES') }}</p></div>{% endif %}{% endif %}
 	<form method="post" action="{{ U_ACTION }}" class="vc-actions"><button class="button2" type="submit" name="vc_api_test" value="1"><i class="icon fa-plug fa-fw" aria-hidden="true"></i> {{ lang('VC_API_TEST') }}</button>{{ S_FORM_TOKEN }}</form>
 	{% if vc_api_sites|length %}
 	<form method="post" action="{{ U_ACTION }}">
@@ -265,7 +284,7 @@
 
 <section class="vc-card">
 	<h3 class="vc-card-title"><i class="icon fa-archive fa-fw" aria-hidden="true"></i> {{ lang('VC_HISTORY_TITLE') }}</h3>
-	<p class="vc-muted">{{ lang('VC_HISTORY_EXPLAIN') }}</p>
+	<p class="vc-muted">{{ lang('VC_HISTORY_EXPLAIN') }} <a href="{{ U_VC_HELP_GSC_HISTORY }}">{{ lang('VC_HELP_MORE') }}</a></p>
 	{% if vc_history_reports %}
 	<form method="post" action="{{ U_ACTION }}">
 		<div class="vc-form-grid">
@@ -432,7 +451,7 @@
 <p class="vc-lead">{{ lang('VC_TRENDS_EXPLAIN') }}</p>
 <form method="post" action="{{ U_ACTION }}">
 <section class="vc-card">
-	<h3 class="vc-card-title"><i class="icon fa-sliders fa-fw" aria-hidden="true"></i> {{ lang('ACP_VC_SETTINGS') }}</h3>
+	<h3 class="vc-card-title"><i class="icon fa-sliders fa-fw" aria-hidden="true"></i> {{ lang('ACP_VISIBILITYCENTER_SETTINGS') }}</h3>
 	{% for key, enabled in {'vc_trends': VC_TRENDS_ENABLED, 'vc_trends_public': VC_TRENDS_PUBLIC} %}
 	<div class="vc-setting">
 		<div class="vc-setting-text"><span class="vc-setting-label" id="{{ key }}_label">{% if key == 'vc_trends' %}{{ lang('VC_TRENDS_ENABLE') }}{% else %}{{ lang('VC_TRENDS_PUBLIC') }}{% endif %}</span></div>
@@ -481,6 +500,34 @@
 	<ul class="vc-findings">{% for row in vc_seo_rows %}<li><span class="vc-badge {% if row.KEY == 'VC_SEO_ROBOTS_SITEMAP' %}vc-badge-info{% else %}vc-badge-warn{% endif %}">{{ row.COUNT }}</span> {{ lang(row.KEY) }}</li>{% else %}<li class="vc-ok"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i> {{ lang('VC_SEO_CLEAN') }}</li>{% endfor %}</ul>
 </section>
 {% endif %}
+{% endif %}
+
+{# ================================================================ HELP #}
+{% if VC_TAB == 'help' %}
+<p class="vc-lead">{{ lang('VC_HELP_INTRO') }}</p>
+<section class="vc-card" id="vc-help-top">
+	<h3 class="vc-card-title"><i class="icon fa-list-ol fa-fw" aria-hidden="true"></i> {{ lang('VC_HELP_CONTENTS') }}</h3>
+	<div class="vc-help-toc">
+	{% for part in vc_help_parts %}
+		<div class="vc-help-toc-part">
+			<h4><a href="#{{ part.ID }}">{{ part.TITLE }}</a></h4>
+			<ol>{% for section in part.sections %}<li><a href="#{{ section.ID }}">{{ section.TITLE }}</a></li>{% endfor %}</ol>
+		</div>
+	{% endfor %}
+	</div>
+</section>
+{% for part in vc_help_parts %}
+<div class="vc-help-part" id="{{ part.ID }}">
+	<h3 class="vc-help-part-title"><i class="icon {% if loop.index == 1 %}fa-book{% else %}fa-google{% endif %} fa-fw" aria-hidden="true"></i> {{ part.TITLE }}</h3>
+	{% if part.INTRO %}<div class="vc-help-body vc-help-part-intro">{{ part.INTRO }}</div>{% endif %}
+</div>
+{% for section in part.sections %}
+<section class="vc-card vc-help-section" id="{{ section.ID }}">
+	<h3 class="vc-card-title"><span class="vc-badge vc-badge-info">{{ section.NUMBER }}</span> {{ section.TITLE }}<a class="vc-help-top" href="#vc-help-top" title="{{ lang('VC_HELP_TOP')|e('html_attr') }}"><i class="icon fa-arrow-up fa-fw" aria-hidden="true"></i><span class="sr-only">{{ lang('VC_HELP_TOP') }}</span></a></h3>
+	<div class="vc-help-body">{{ section.BODY }}</div>
+</section>
+{% endfor %}
+{% endfor %}
 {% endif %}
 
 </main>

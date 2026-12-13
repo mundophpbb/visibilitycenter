@@ -7,22 +7,23 @@ class main_module
 	public $page_title;
 	public function main($id, $mode)
 	{
-		global $config, $request, $template, $language, $auth, $db, $user, $phpbb_container, $table_prefix;
+		global $config, $request, $template, $language, $auth, $db, $user, $phpbb_container, $table_prefix, $cache, $phpbb_root_path, $phpbb_admin_path, $phpEx, $phpbb_log;
 		$language->add_lang('acp_visibilitycenter', 'mundophpbb/visibilitycenter');
 		if (!$auth->acl_get('a_board'))
 		{
 			trigger_error('NO_ADMIN');
 		}
+		$this->repair_module_names();
 		$this->tpl_name = 'acp_visibilitycenter';
-		$this->page_title = 'ACP_VC_SETTINGS';
+		$this->page_title = 'ACP_VISIBILITYCENTER_SETTINGS';
 		add_form_key('mundophpbb_visibilitycenter');
-		$tabs = ['overview' => 'VC_OVERVIEW', 'settings' => 'ACP_VC_SETTINGS', 'audit' => 'VC_AUDIT', 'content' => 'VC_CONTENT', 'bots' => 'VC_BOTS', 'links' => 'VC_LINK_AUDIT', 'search' => 'VC_SEARCH_TITLE', 'maintenance' => 'VC_MAINTENANCE', 'batch' => 'VC_BATCH', 'broken' => 'VC_BROKEN', 'map' => 'VC_MAP', 'trends' => 'VC_TRENDS', 'seo' => 'VC_SEO_TITLE'];
+		$tabs = ['overview' => 'VC_OVERVIEW', 'settings' => 'ACP_VISIBILITYCENTER_SETTINGS', 'audit' => 'VC_AUDIT', 'content' => 'VC_CONTENT', 'bots' => 'VC_BOTS', 'links' => 'VC_LINK_AUDIT', 'search' => 'VC_SEARCH_TITLE', 'maintenance' => 'VC_MAINTENANCE', 'batch' => 'VC_BATCH', 'broken' => 'VC_BROKEN', 'map' => 'VC_MAP', 'trends' => 'VC_TRENDS', 'seo' => 'VC_SEO_TITLE', 'help' => 'VC_HELP'];
 		$tab = $request->variable('vc_tab', 'overview');
 		if (!isset($tabs[$tab]))
 		{
 			$tab = 'overview';
 		}
-		foreach (['submit' => 'settings', 'vc_audit' => 'audit', 'vc_broken_scan' => 'broken', 'vc_broken_next' => 'broken', 'vc_content_audit' => 'content', 'vc_bots_clear' => 'bots', 'vc_link_audit' => 'links', 'vc_search_import' => 'search', 'vc_search_compare' => 'search', 'vc_search_delete' => 'search', 'vc_search_open' => 'search', 'vc_maintenance_save' => 'maintenance', 'vc_maintenance_run' => 'maintenance'] as $action => $target)
+		foreach (['submit' => 'settings', 'vc_audit' => 'audit', 'vc_broken_scan' => 'broken', 'vc_broken_next' => 'broken', 'vc_content_audit' => 'content', 'vc_bots_clear' => 'bots', 'vc_bots_register' => 'bots', 'vc_link_audit' => 'links', 'vc_search_import' => 'search', 'vc_search_compare' => 'search', 'vc_search_delete' => 'search', 'vc_search_open' => 'search', 'vc_maintenance_save' => 'maintenance', 'vc_maintenance_run' => 'maintenance'] as $action => $target)
 		{
 			if ($request->is_set_post($action))
 			{
@@ -30,12 +31,13 @@ class main_module
 				break;
 			}
 		}
-		$icons = ['overview' => 'fa-tachometer', 'settings' => 'fa-sliders', 'maintenance' => 'fa-wrench', 'audit' => 'fa-check-square-o', 'content' => 'fa-file-text-o', 'batch' => 'fa-tasks', 'seo' => 'fa-code', 'links' => 'fa-link', 'broken' => 'fa-chain-broken', 'map' => 'fa-sitemap', 'bots' => 'fa-android', 'trends' => 'fa-line-chart', 'search' => 'fa-google'];
+		$icons = ['overview' => 'fa-tachometer', 'settings' => 'fa-sliders', 'maintenance' => 'fa-wrench', 'audit' => 'fa-check-square-o', 'content' => 'fa-file-text-o', 'batch' => 'fa-tasks', 'seo' => 'fa-code', 'links' => 'fa-link', 'broken' => 'fa-chain-broken', 'map' => 'fa-sitemap', 'bots' => 'fa-android', 'trends' => 'fa-line-chart', 'search' => 'fa-google', 'help' => 'fa-question-circle'];
 		$groups = [
 			'VC_GROUP_GENERAL' => ['overview', 'settings', 'maintenance'],
 			'VC_GROUP_AUDIT' => ['audit', 'content', 'batch', 'seo'],
 			'VC_GROUP_LINKS' => ['links', 'broken', 'map'],
 			'VC_GROUP_ANALYTICS' => ['bots', 'trends', 'search'],
+			'VC_GROUP_SUPPORT' => ['help'],
 		];
 		foreach ($groups as $group => $keys)
 		{
@@ -45,7 +47,18 @@ class main_module
 				$template->assign_block_vars('vc_groups.tabs', ['TITLE' => $language->lang($tabs[$key]), 'URL' => $this->u_action . '&amp;vc_tab=' . $key, 'ACTIVE' => $key === $tab, 'ICON' => $icons[$key]]);
 			}
 		}
+		$base_action = $this->u_action;
 		$this->u_action .= '&amp;vc_tab=' . $tab;
+		// Contextual help: each tab links to its section of the built-in guide.
+		$topics = ['overview' => 'OVERVIEW', 'settings' => 'SETTINGS', 'maintenance' => 'MAINTENANCE', 'audit' => 'AUDIT', 'content' => 'CONTENT', 'batch' => 'BATCH', 'seo' => 'SEO', 'links' => 'LINKS', 'broken' => 'BROKEN', 'map' => 'MAP', 'bots' => 'BOTS', 'trends' => 'TRENDS', 'search' => 'GSC_CSV'];
+		$help_url = $base_action . '&amp;vc_tab=help';
+		$template->assign_vars([
+			'U_VC_HELP' => $help_url,
+			'U_VC_HELP_TOPIC' => isset($topics[$tab]) ? $help_url . '#vc-help-' . strtolower($topics[$tab]) : '',
+			'U_VC_HELP_GSC_API' => $help_url . '#vc-help-gsc_api',
+			'U_VC_HELP_GSC_HISTORY' => $help_url . '#vc-help-gsc_history',
+			'U_VC_HELP_GSC_TROUBLE' => $help_url . '#vc-help-gsc_trouble',
+		]);
 		$version = '';
 		try
 		{
@@ -55,7 +68,13 @@ class main_module
 		{
 			$version = '';
 		}
-		$template->assign_vars(['VC_TAB' => $tab, 'VC_TAB_TITLE' => $language->lang($tabs[$tab]), 'VC_TAB_ICON' => $icons[$tab], 'VC_BOARD_DISABLED' => !empty($config['board_disable']), 'VC_VERSION' => $version]);
+		$template->assign_vars(['VC_TAB' => $tab, 'VC_TAB_TITLE' => $language->lang($tabs[$tab]), 'VC_TAB_ICON' => $icons[$tab], 'VC_BOARD_DISABLED' => !empty($config['board_disable']), 'VC_VERSION' => $version, 'VC_ENABLED' => (bool) $config['vc_enabled']]);
+
+		if ($tab === 'help')
+		{
+			$this->help($language, $template);
+			return;
+		}
 
 		if ($tab === 'seo' && $request->is_set_post('vc_seo_scan'))
 		{
@@ -171,13 +190,24 @@ class main_module
 					foreach ($report['ROWS'] as $row) { $template->assign_block_vars('vc_search_rows', $row); }
 					if ($request->variable('vc_api_store', 0))
 					{
-						$report['PROPERTY'] = $site;
-						(new \mundophpbb\visibilitycenter\service\search_history($db, $table_prefix))->save($report, $start, $end);
-						$template->assign_var('VC_API_SAVED', true);
+						try
+						{
+							$report['PROPERTY'] = $site;
+							(new \mundophpbb\visibilitycenter\service\search_history($db, $table_prefix))->save($report, $start, $end);
+							$template->assign_var('VC_API_SAVED', true);
+						}
+						catch (\InvalidArgumentException $e)
+						{
+							// The report was retrieved and is shown; only storage failed (full history, ...).
+							$template->assign_var('VC_HISTORY_ERROR', true);
+						}
 					}
 				}
 			}
-			catch (\RuntimeException | \InvalidArgumentException $e) { $template->assign_var('VC_API_ERROR', true); }
+			catch (\RuntimeException | \InvalidArgumentException $e)
+			{
+				$template->assign_vars(['VC_API_ERROR' => true, 'VC_API_REASON' => $language->lang(\mundophpbb\visibilitycenter\service\search_api::reason($e))]);
+			}
 		}
 
 		if ($tab === 'search')
@@ -362,9 +392,43 @@ class main_module
 			$monitor->clear();
 			trigger_error($language->lang('VC_BOTS_CLEARED') . adm_back_link($this->u_action));
 		}
+		$registry = new \mundophpbb\visibilitycenter\service\bot_registry($db, $config, $cache, $phpbb_root_path, $phpEx);
+		if ($request->is_set_post('vc_bots_register'))
+		{
+			if (!check_form_key('mundophpbb_visibilitycenter'))
+			{
+				trigger_error('FORM_INVALID');
+			}
+			$tokens = $request->variable('vc_bot_agents', [''], true);
+			try
+			{
+				$added = $registry->add(array_filter($tokens, 'strlen'));
+			}
+			catch (\RuntimeException $e)
+			{
+				trigger_error($language->lang($e->getMessage()) . adm_back_link($this->u_action), E_USER_WARNING);
+			}
+			foreach ($added as $name)
+			{
+				$phpbb_log->add('admin', $user->data['user_id'], $user->ip, 'LOG_BOT_ADDED', false, [$name]);
+			}
+			trigger_error(($added ? $language->lang('VC_BOTS_REG_DONE', count($added), implode(', ', $added)) : $language->lang('VC_BOTS_REG_NONE')) . adm_back_link($this->u_action));
+		}
 		if ($tab === 'bots')
 		{
-			$monitor->report($template, $user);
+			$filter = $request->variable('vc_bot_cat', '');
+			$monitor->report($template, $user, $filter);
+			$template->assign_var('U_VC_BOTS_BASE', $this->u_action);
+			foreach ($registry->missing() as $row)
+			{
+				$template->assign_block_vars('vc_bots_missing', [
+					'NAME' => $row[0],
+					'AGENT' => $row[1],
+					'CATEGORY' => $row[2],
+					'CHECKED' => in_array($row[2], ['search', 'ai'], true),
+				]);
+			}
+			$template->assign_var('U_VC_PHPBB_BOTS', append_sid($phpbb_admin_path . 'index.' . $phpEx, 'i=acp_bots&amp;mode=bots'));
 		}
 		foreach ($keys as $key)
 		{
@@ -423,5 +487,51 @@ class main_module
 			]);
 		}
 		$template->assign_vars(['U_ACTION' => $this->u_action, 'VC_SITEMAP_URL' => rtrim(generate_board_url(), '/') . '/app.' . $GLOBALS['phpEx'] . '/visibility/sitemap/index.xml']);
+	}
+
+	/**
+	 * Built-in help, generated from docs/*.txt into language/<iso>/acp_help.php.
+	 */
+	private function help($language, $template)
+	{
+		$language->add_lang('acp_help', 'mundophpbb/visibilitycenter');
+		foreach (explode(',', $language->lang('VC_HELP_PARTS')) as $part)
+		{
+			$template->assign_block_vars('vc_help_parts', [
+				'ID' => 'vc-help-part-' . strtolower($part),
+				'TITLE' => $language->lang('VC_HELP_PART_' . $part),
+				'INTRO' => $language->lang('VC_HELP_PART_' . $part . '_INTRO'),
+			]);
+			foreach (explode(',', $language->lang('VC_HELP_PART_' . $part . '_SECTIONS')) as $number => $slug)
+			{
+				$template->assign_block_vars('vc_help_parts.sections', [
+					'ID' => 'vc-help-' . strtolower($slug),
+					'NUMBER' => $number + 1,
+					'TITLE' => $language->lang('VC_HELP_' . $slug . '_TITLE'),
+					'BODY' => $language->lang('VC_HELP_' . $slug . '_BODY'),
+				]);
+			}
+		}
+	}
+
+	/**
+	 * Self-healing for boards where migration v311 has not run yet (files replaced without
+	 * disabling/enabling the extension). The old ACP_VC_SETTINGS key belongs to phpBB core
+	 * ("Spambot countermeasures"); only this extension's own module rows are renamed.
+	 */
+	private function repair_module_names()
+	{
+		global $config, $db, $cache;
+		if (!empty($config['vc_module_keys_v2']))
+		{
+			return;
+		}
+		$db->sql_query('UPDATE ' . MODULES_TABLE . " SET module_langname = 'ACP_VISIBILITYCENTER_TITLE'
+			WHERE module_class = 'acp' AND module_basename = '' AND module_langname = 'ACP_VC_TITLE'");
+		$db->sql_query('UPDATE ' . MODULES_TABLE . " SET module_langname = 'ACP_VISIBILITYCENTER_SETTINGS'
+			WHERE module_class = 'acp' AND " . $db->sql_in_set('module_basename', ['\\mundophpbb\\visibilitycenter\\acp\\main_module', 'mundophpbb\\visibilitycenter\\acp\\main_module']) . " AND module_langname = 'ACP_VC_SETTINGS'");
+		$cache->destroy('_modules_acp');
+		$cache->destroy('sql', MODULES_TABLE);
+		$config->set('vc_module_keys_v2', 1);
 	}
 }
